@@ -1,0 +1,924 @@
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kornest – Pricing</title>
+  <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+
+  <style id="root-vars">
+    :root {
+      --background: #ffffff;
+      --foreground: #0f172a;
+      --border: #e2e8f0;
+      --input: #f8fafc;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #334155;
+      --muted: #f1f5f9;
+      --muted-foreground: #64748b;
+      --accent: #eef2ff;
+      --accent-foreground: #4338ca;
+      --destructive: #fee2e2;
+      --destructive-foreground: #dc2626;
+      --card: #ffffff;
+      --card-foreground: #0f172a;
+      --sidebar: #f8fafc;
+      --sidebar-foreground: #334155;
+      --sidebar-primary: #eef2ff;
+      --sidebar-primary-foreground: #4338ca;
+      --success: #dcfce7;
+      --success-foreground: #166534;
+      --warning: #fef9c3;
+      --warning-foreground: #854d0e;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --radius-xl: 999px;
+      --font-family-body: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+
+  <style id="base">
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 15px;
+      line-height: 1.6;
+      font-family: var(--font-family-body);
+    }
+  </style>
+
+  <style id="nav-styles">
+    #navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 80px;
+      height: 68px;
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 9px;
+      cursor: pointer;
+    }
+    .nav-logo-mark {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-name {
+      font-size: 18px; font-weight: 800;
+      color: var(--foreground);
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 28px;
+    }
+    .nav-link {
+      font-size: 14px; font-weight: 500;
+      color: var(--muted-foreground);
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-link.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 0 18px; height: 36px;
+      border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-ghost { background: transparent; color: var(--foreground); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+    .btn-primary-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-lg {
+      height: 48px; padding: 0 28px;
+      font-size: 15px; font-weight: 700;
+      border-radius: var(--radius-lg);
+    }
+  </style>
+
+  <style id="hero-styles">
+    #pricing-hero {
+      background: linear-gradient(160deg, #eef2ff 0%, #f5f3ff 50%, #ffffff 100%);
+      padding: 88px 80px 80px;
+      text-align: center;
+    }
+    .section-eyebrow {
+      font-size: 12px; font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .hero-title {
+      font-size: 60px; font-weight: 900;
+      line-height: 1.07;
+      letter-spacing: -0.035em;
+      color: var(--foreground);
+      margin-bottom: 20px;
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted-foreground);
+      max-width: 480px; margin: 0 auto 40px;
+      line-height: 1.65;
+    }
+    .billing-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--muted);
+      border-radius: var(--radius-xl);
+      padding: 4px;
+    }
+    .toggle-opt {
+      padding: 8px 24px;
+      border-radius: var(--radius-xl);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      color: var(--muted-foreground);
+    }
+    .toggle-opt.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .billing-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-xl);
+      margin-left: 12px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+
+  <style id="pricing-section-styles">
+    #pricing-section {
+      padding: 64px 80px 80px;
+      background: var(--background);
+    }
+    #pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      max-width: 1060px;
+      margin: 0 auto 52px;
+      align-items: start;
+    }
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 30px 32px;
+      position: relative;
+    }
+    .pricing-card.featured {
+      border: 2px solid var(--primary);
+      background: var(--accent);
+      transform: translateY(-10px);
+      box-shadow: 0 12px 40px rgba(79,70,229,0.15);
+    }
+    .pricing-badge {
+      position: absolute;
+      top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 11px; font-weight: 700;
+      padding: 4px 16px;
+      border-radius: var(--radius-xl);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+    .pricing-tier-label {
+      font-size: 11px; font-weight: 800;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 16px;
+    }
+    .pricing-tier-label.featured-label { color: var(--primary); }
+    .pricing-price-row {
+      display: flex; align-items: flex-end; gap: 2px;
+      margin-bottom: 5px;
+      line-height: 1;
+    }
+    .pricing-price-sym {
+      font-size: 22px; font-weight: 800;
+      color: var(--foreground);
+      padding-bottom: 8px;
+    }
+    .pricing-price-sym.featured-sym { color: var(--primary); }
+    .pricing-price-val {
+      font-size: 54px; font-weight: 900;
+      letter-spacing: -0.04em;
+      color: var(--foreground);
+      line-height: 1;
+    }
+    .pricing-price-val.featured-val { color: var(--primary); }
+    .pricing-price-custom {
+      font-size: 38px; font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--foreground);
+      padding-top: 6px;
+    }
+    .pricing-per {
+      font-size: 12px; color: var(--muted-foreground);
+      margin-bottom: 14px;
+    }
+    .pricing-desc {
+      font-size: 13px; color: var(--muted-foreground);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    .pricing-cta {
+      display: flex; align-items: center; justify-content: center;
+      height: 42px;
+      border-radius: var(--radius-md);
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      white-space: nowrap;
+    }
+    .cta-primary { background: var(--primary); color: var(--primary-foreground); }
+    .cta-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .cta-secondary { background: transparent; color: var(--foreground); border: 1.5px solid var(--border); }
+    .pricing-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0 18px;
+    }
+    .pricing-features-title {
+      font-size: 11px; font-weight: 700;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+    .pricing-features { display: flex; flex-direction: column; gap: 10px; }
+    .pricing-feature {
+      display: flex; align-items: flex-start; gap: 9px;
+      font-size: 13px; color: var(--foreground);
+      line-height: 1.45;
+    }
+    .pricing-feature.muted-feat { color: var(--muted-foreground); }
+    .pricing-feature iconify-icon { flex-shrink: 0; margin-top: 1px; }
+    .trust-row {
+      display: flex; align-items: center; justify-content: center; gap: 40px;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--muted-foreground);
+    }
+  </style>
+
+  <style id="compare-styles">
+    #compare-section {
+      padding: 0 80px 100px;
+      background: var(--background);
+    }
+    .section-title-center {
+      font-size: 34px; font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .section-sub-center {
+      font-size: 15px; color: var(--muted-foreground);
+      text-align: center; margin-bottom: 40px;
+    }
+    #compare-table {
+      max-width: 980px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .compare-header {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr;
+      background: var(--muted);
+    }
+    .compare-header-cell {
+      padding: 16px 20px;
+      font-size: 13px; font-weight: 700;
+      color: var(--foreground);
+      text-align: center;
+    }
+    .compare-header-cell:first-child { text-align: left; color: var(--muted-foreground); font-weight: 600; }
+    .compare-header-cell.featured-col { background: var(--accent); color: var(--primary); }
+    .compare-group-label {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+    }
+    .compare-group-label-cell {
+      padding: 9px 20px;
+      font-size: 11px; font-weight: 700;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .compare-row {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .compare-cell {
+      padding: 13px 20px;
+      font-size: 13px;
+      color: var(--foreground);
+      display: flex; align-items: center;
+      justify-content: center;
+    }
+    .compare-cell:first-child { justify-content: flex-start; color: var(--secondary-foreground); }
+    .compare-cell.featured-col { background: rgba(79,70,229,0.03); }
+    .compare-cell-text { font-size: 12px; color: var(--muted-foreground); }
+  </style>
+
+  <style id="faq-styles">
+    #faq-section {
+      padding: 80px 80px 96px;
+      background: var(--muted);
+    }
+    #faq-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      max-width: 880px;
+      margin: 40px auto 0;
+    }
+    .faq-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+    }
+    .faq-q { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--foreground); }
+    .faq-a { font-size: 13px; color: var(--muted-foreground); line-height: 1.65; }
+  </style>
+
+  <style id="cta-styles">
+    #cta-section {
+      padding: 96px 80px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      text-align: center;
+    }
+    .cta-title {
+      font-size: 50px; font-weight: 900;
+      letter-spacing: -0.035em;
+      color: #ffffff;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    .cta-sub {
+      font-size: 17px; color: rgba(255,255,255,0.75);
+      margin-bottom: 36px;
+    }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .cta-meta {
+      display: flex; align-items: center; justify-content: center; gap: 24px;
+      margin-top: 22px;
+    }
+    .cta-meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.7); }
+    .btn-white {
+      background: white; color: var(--primary);
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 48px; padding: 0 28px;
+      border-radius: var(--radius-lg);
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline-white {
+      background: transparent; color: white;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      display: inline-flex; align-items: center;
+      height: 48px; padding: 0 28px;
+      border-radius: var(--radius-lg);
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+
+  <style id="footer-styles">
+    #footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 56px 80px 36px;
+    }
+    #footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-brand-name { font-size: 18px; font-weight: 800; color: #ffffff; margin-bottom: 10px; }
+    .footer-brand-desc { font-size: 13px; line-height: 1.65; color: #64748b; }
+    .footer-col-title { font-size: 12px; font-weight: 700; color: #ffffff; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .footer-links { display: flex; flex-direction: column; gap: 9px; }
+    .footer-link { font-size: 13px; color: #64748b; cursor: pointer; }
+    #footer-bottom {
+      padding-top: 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: #475569;
+    }
+  </style>
+</head><body>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <div class="nav-logo" data-media-type="banani-button">
+    <div class="nav-logo-mark">
+      <iconify-icon icon="lucide:zap" style="font-size:18px;color:#fff;"></iconify-icon>
+    </div>
+    <span class="nav-logo-name">Kornest</span>
+  </div>
+  <div class="nav-links">
+    <span class="nav-link" data-media-type="banani-button">Product</span>
+    <span class="nav-link" data-media-type="banani-button">Features</span>
+    <span class="nav-link active" data-media-type="banani-button">Pricing</span>
+    <span class="nav-link" data-media-type="banani-button">Enterprise</span>
+    <span class="nav-link" data-media-type="banani-button">Blog</span>
+  </div>
+  <div class="nav-actions">
+    <div class="btn btn-ghost" data-media-type="banani-button">Log in</div>
+    <div class="btn btn-primary" data-media-type="banani-button">Get started free</div>
+  </div>
+</nav>
+
+<!-- Pricing Hero -->
+<section id="pricing-hero">
+  <span class="section-eyebrow">Simple, transparent pricing</span>
+  <h1 class="hero-title">Pay for what you use.<br><span>Nothing more.</span></h1>
+  <p class="hero-sub">Start free, scale as you grow. All plans include a 14-day trial of Pro features.</p>
+  <div class="toggle-row">
+    <div class="billing-toggle">
+      <div class="toggle-opt" data-media-type="banani-button">Monthly</div>
+      <div class="toggle-opt active" data-media-type="banani-button">Annually</div>
+    </div>
+    <div class="billing-badge">
+      <iconify-icon icon="lucide:tag" style="font-size:11px;"></iconify-icon>
+      Save up to 30%
+    </div>
+  </div>
+</section>
+
+<!-- Pricing Cards -->
+<section id="pricing-section">
+  <div id="pricing-grid">
+
+    <!-- Starter -->
+    <div class="pricing-card">
+      <div class="pricing-tier-label">Starter</div>
+      <div class="pricing-price-row">
+        <span class="pricing-price-sym">$</span>
+        <span class="pricing-price-val">0</span>
+      </div>
+      <div class="pricing-per">Free forever · up to 5 members</div>
+      <div class="pricing-desc">Perfect for small teams and early-stage startups getting their first projects organized.</div>
+      <div class="pricing-cta cta-outline" data-media-type="banani-button">Get started free</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-title">What's included</div>
+      <div class="pricing-features">
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Up to 5 team members
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          3 active projects
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Kanban &amp; Scrum boards
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Basic docs (10 documents)
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          2 GB storage
+        </div>
+        <div class="pricing-feature muted-feat">
+          <iconify-icon icon="lucide:x" style="font-size:14px;color:#cbd5e1;"></iconify-icon>
+          Noticeboard &amp; HR module
+        </div>
+        <div class="pricing-feature muted-feat">
+          <iconify-icon icon="lucide:x" style="font-size:14px;color:#cbd5e1;"></iconify-icon>
+          Sprint reports &amp; analytics
+        </div>
+        <div class="pricing-feature muted-feat">
+          <iconify-icon icon="lucide:x" style="font-size:14px;color:#cbd5e1;"></iconify-icon>
+          Meetings module
+        </div>
+      </div>
+    </div>
+
+    <!-- Pro (Featured) -->
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Most Popular</div>
+      <div class="pricing-tier-label featured-label">Pro</div>
+      <div class="pricing-price-row">
+        <span class="pricing-price-sym featured-sym">$</span>
+        <span class="pricing-price-val featured-val">12</span>
+      </div>
+      <div class="pricing-per">per member / month · billed annually</div>
+      <div class="pricing-desc">Everything your growing team needs — sprints, HR, docs, noticeboard, and analytics.</div>
+      <div class="pricing-cta cta-primary" data-media-type="banani-button">Start 14-day free trial</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-title">Everything in Starter, plus</div>
+      <div class="pricing-features">
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Unlimited team members
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Unlimited projects
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Full Scrum + Sprint Reports
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Burndown &amp; velocity charts
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Noticeboard &amp; HR module
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Meetings &amp; docs collections
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          50 GB storage
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Priority support
+        </div>
+      </div>
+    </div>
+
+    <!-- Enterprise -->
+    <div class="pricing-card">
+      <div class="pricing-tier-label">Enterprise</div>
+      <div class="pricing-price-row">
+        <span class="pricing-price-custom">Custom</span>
+      </div>
+      <div class="pricing-per">Contact us for volume pricing</div>
+      <div class="pricing-desc">Advanced controls, SSO, audit logs, SLA guarantees, and a dedicated success manager.</div>
+      <div class="pricing-cta cta-secondary" data-media-type="banani-button">Talk to sales</div>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-title">Everything in Pro, plus</div>
+      <div class="pricing-features">
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          SSO &amp; SCIM provisioning
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Audit logs &amp; compliance
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Custom roles &amp; permissions
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Dedicated success manager
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          99.9% uptime SLA
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          Unlimited storage
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          On-premise deployment option
+        </div>
+        <div class="pricing-feature">
+          <iconify-icon icon="lucide:check" style="font-size:14px;color:#22c55e;"></iconify-icon>
+          24/7 dedicated support
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust badges -->
+  <div class="trust-row">
+    <div class="trust-item">
+      <iconify-icon icon="lucide:shield-check" style="font-size:16px;color:#22c55e;"></iconify-icon>
+      SOC 2 Type II Certified
+    </div>
+    <div class="trust-item">
+      <iconify-icon icon="lucide:lock" style="font-size:16px;color:var(--primary);"></iconify-icon>
+      GDPR Compliant
+    </div>
+    <div class="trust-item">
+      <iconify-icon icon="lucide:credit-card" style="font-size:16px;color:var(--muted-foreground);"></iconify-icon>
+      No credit card required for trial
+    </div>
+    <div class="trust-item">
+      <iconify-icon icon="lucide:rotate-ccw" style="font-size:16px;color:var(--muted-foreground);"></iconify-icon>
+      Cancel anytime
+    </div>
+  </div>
+</section>
+
+<!-- Feature Comparison Table -->
+<section id="compare-section">
+  <div class="section-title-center">Compare all features</div>
+  <div class="section-sub-center">Everything you need to make the right decision for your team.</div>
+
+  <div id="compare-table">
+    <div class="compare-header">
+      <div class="compare-header-cell" style="text-align:left;">Feature</div>
+      <div class="compare-header-cell">Starter</div>
+      <div class="compare-header-cell featured-col">Pro</div>
+      <div class="compare-header-cell">Enterprise</div>
+    </div>
+
+    <!-- Tasks & Sprints -->
+    <div class="compare-group-label">
+      <div class="compare-group-label-cell">Tasks &amp; Sprints</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Kanban &amp; Scrum boards</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Sprint planning &amp; backlog</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Burndown &amp; velocity charts</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Sprint Reports &amp; Archive</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+
+    <!-- Docs -->
+    <div class="compare-group-label">
+      <div class="compare-group-label-cell">Docs &amp; Collections</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Rich-text documents</div>
+      <div class="compare-cell"><span class="compare-cell-text">10 docs</span></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:infinity" style="font-size:14px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:infinity" style="font-size:14px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Collections &amp; workspaces</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Pinned &amp; frequent docs</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+
+    <!-- Noticeboard & HR -->
+    <div class="compare-group-label">
+      <div class="compare-group-label-cell">Noticeboard &amp; HR</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Org Noticeboard</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">HR Leave management</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Role-based posting permissions</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+
+    <!-- Security & Admin -->
+    <div class="compare-group-label">
+      <div class="compare-group-label-cell">Security &amp; Admin</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">SSO &amp; SCIM provisioning</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Audit logs &amp; compliance</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Custom roles &amp; permissions</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">99.9% uptime SLA</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+
+    <!-- Support -->
+    <div class="compare-group-label">
+      <div class="compare-group-label-cell">Support</div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Community support</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Priority email support</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+    <div class="compare-row">
+      <div class="compare-cell">Dedicated success manager</div>
+      <div class="compare-cell"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell featured-col"><iconify-icon icon="lucide:x" style="font-size:15px;color:#cbd5e1;"></iconify-icon></div>
+      <div class="compare-cell"><iconify-icon icon="lucide:check" style="font-size:15px;color:#22c55e;"></iconify-icon></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq-section">
+  <span class="section-eyebrow" style="display:block;text-align:center;">FAQ</span>
+  <div class="section-title-center">Frequently asked questions</div>
+  <div id="faq-grid">
+    <div class="faq-item">
+      <div class="faq-q">Can I switch plans later?</div>
+      <div class="faq-a">Yes! You can upgrade or downgrade your plan at any time. Changes take effect immediately, and we'll prorate any unused billing period.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What happens after the free trial?</div>
+      <div class="faq-a">After 14 days, you'll be asked to choose a plan. If you don't upgrade, your account stays on the free Starter plan — no data is lost.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Is there a discount for nonprofits or education?</div>
+      <div class="faq-a">Yes — nonprofits and educational institutions get 50% off Pro. Contact our sales team with proof of status to apply the discount.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">How does per-member pricing work?</div>
+      <div class="faq-a">You're charged per active member per month. Guests and viewers don't count toward your seat limit.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I export my data?</div>
+      <div class="faq-a">Absolutely. You can export all your tasks, docs, sprint data, and HR records at any time in CSV or JSON format — even on the free plan.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What payment methods do you accept?</div>
+      <div class="faq-a">We accept all major credit cards (Visa, Mastercard, Amex) and ACH transfers for annual Enterprise contracts. All payments are secured via Stripe.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-section">
+  <h2 class="cta-title">Start building with<br>Kornest today</h2>
+  <p class="cta-sub">Join 12,000+ teams already running on Kornest.</p>
+  <div class="cta-actions">
+    <div class="btn-white" data-media-type="banani-button">
+      Get started free
+      <iconify-icon icon="lucide:arrow-right" style="font-size:16px;"></iconify-icon>
+    </div>
+    <div class="btn-outline-white" data-media-type="banani-button">
+      Book a demo
+    </div>
+  </div>
+  <div class="cta-meta">
+    <div class="cta-meta-item">
+      <iconify-icon icon="lucide:check-circle" style="font-size:14px;"></iconify-icon>
+      14-day free trial
+    </div>
+    <div class="cta-meta-item">
+      <iconify-icon icon="lucide:check-circle" style="font-size:14px;"></iconify-icon>
+      No credit card required
+    </div>
+    <div class="cta-meta-item">
+      <iconify-icon icon="lucide:check-circle" style="font-size:14px;"></iconify-icon>
+      Cancel anytime
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="footer">
+  <div id="footer-top">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="width:28px;height:28px;border-radius:7px;background:var(--primary);display:flex;align-items:center;justify-content:center;">
+          <iconify-icon icon="lucide:zap" style="font-size:14px;color:#fff;"></iconify-icon>
+        </div>
+        <div class="footer-brand-name">Kornest</div>
+      </div>
+      <div class="footer-brand-desc">The modern work OS for teams that want to move fast without breaking things. Tasks, sprints, docs, HR — unified.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Product</div>
+      <div class="footer-links">
+        <span class="footer-link" data-media-type="banani-button">Features</span>
+        <span class="footer-link" data-media-type="banani-button">Pricing</span>
+        <span class="footer-link" data-media-type="banani-button">Changelog</span>
+        <span class="footer-link" data-media-type="banani-button">Roadmap</span>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <div class="footer-links">
+        <span class="footer-link" data-media-type="banani-button">About</span>
+        <span class="footer-link" data-media-type="banani-button">Blog</span>
+        <span class="footer-link" data-media-type="banani-button">Careers</span>
+        <span class="footer-link" data-media-type="banani-button">Contact</span>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Resources</div>
+      <div class="footer-links">
+        <span class="footer-link" data-media-type="banani-button">Documentation</span>
+        <span class="footer-link" data-media-type="banani-button">API Reference</span>
+        <span class="footer-link" data-media-type="banani-button">Integrations</span>
+        <span class="footer-link" data-media-type="banani-button">Status</span>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <div class="footer-links">
+        <span class="footer-link" data-media-type="banani-button">Privacy</span>
+        <span class="footer-link" data-media-type="banani-button">Terms</span>
+        <span class="footer-link" data-media-type="banani-button">Security</span>
+        <span class="footer-link" data-media-type="banani-button">Cookies</span>
+      </div>
+    </div>
+  </div>
+  <div id="footer-bottom">
+    <span>© 2026 Kornest. All rights reserved.</span>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <iconify-icon icon="lucide:twitter" style="font-size:15px;color:#475569;cursor:pointer;" data-media-type="banani-button"></iconify-icon>
+      <iconify-icon icon="lucide:linkedin" style="font-size:15px;color:#475569;cursor:pointer;" data-media-type="banani-button"></iconify-icon>
+      <iconify-icon icon="lucide:github" style="font-size:15px;color:#475569;cursor:pointer;" data-media-type="banani-button"></iconify-icon>
+    </div>
+  </div>
+</footer>
+
+
+
+</body>

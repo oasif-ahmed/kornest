@@ -1,0 +1,19 @@
+# Grafana datasource provisioning for Kornest Meet dashboards.
+# Install on VPS:
+#   sudo cp docs/meet/grafana/prometheus-datasource.yaml /etc/grafana/provisioning/datasources/prometheus.yaml
+#   sudo chown root:grafana /etc/grafana/provisioning/datasources/prometheus.yaml
+#   sudo chmod 640 /etc/grafana/provisioning/datasources/prometheus.yaml
+#   sudo systemctl restart grafana-server
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://127.0.0.1:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      timeInterval: 15s

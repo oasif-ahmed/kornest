@@ -1,0 +1,33 @@
+# Alertmanager config for Kornest Meet alerts.
+# Install with: bash docs/meet/scripts/alertmanager-setup.sh
+# SMTP credentials are read from ~/projects/kornest/.env on the VPS.
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: "mail.jetixia.com:587"
+  smtp_from: "noreply@jetixia.com"
+  smtp_auth_username: "noreply@jetixia.com"
+  smtp_auth_password: "REPLACE_ME"
+  smtp_require_tls: true
+
+route:
+  receiver: kornest-email
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: kornest-email
+    email_configs:
+      - to: "hello.imtiaz@jetixia.com"
+        send_resolved: true
+        headers:
+          Subject: "[Kornest] {{ .GroupLabels.alertname }} ({{ .Status }})"
+
+inhibit_rules:
+  - source_matchers:
+      - severity = critical
+    target_matchers:
+      - severity = warning
+    equal: ["alertname"]

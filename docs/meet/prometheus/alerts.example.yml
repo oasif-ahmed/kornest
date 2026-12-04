@@ -1,0 +1,55 @@
+# Example Prometheus alert rules for Kornest Meet.
+# Load into Prometheus rule_files or Grafana Mimir/Loki stack.
+
+groups:
+  - name: kornest-meet
+    rules:
+      - alert: MeetWorkerDied
+        expr: increase(meet_worker_died_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: Mediasoup worker died on Kornest
+          description: A mediasoup worker process crashed. systemd should restart kornest.
+
+      - alert: MeetHighJoinFailureRate
+        expr: |
+          (
+            sum(rate(meet_join_errors_total[5m]))
+            /
+            clamp_min(sum(rate(meet_join_total[5m])) + sum(rate(meet_join_errors_total[5m])), 0.001)
+          ) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Meet join failure rate above 10%
+          description: More than 10% of join attempts are failing. Check auth, billing limits, and TURN.
+
+      - alert: MeetTransportLeak
+        expr: meet_transports_total > 500 and meet_active_rooms == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: Possible mediasoup transport leak
+          description: Transports remain high with no active rooms. Consider restarting kornest.
+
+      - alert: MeetHealthDegraded
+        expr: meet_workers_total == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: No mediasoup workers running
+          description: Meet video will fail until workers are restored. Restart kornest.
+
+      - alert: MeetRecordingUploadFailures
+        expr: increase(meet_recording_upload_errors_total[15m]) > 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: Meeting recording uploads failing
+          description: Check Hetzner storage credentials and org storage quotas.

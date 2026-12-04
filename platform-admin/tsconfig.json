@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@/lib/ui-layers": ["../client/lib/ui-layers"],
+      "@/components/ui": ["../client/components/ui"],
+      "@/components/ui/*": ["../client/components/ui/*"],
+      "@/hooks/use-toast": ["../client/hooks/use-toast"],
+      "@/hooks/use-mobile": ["../client/hooks/use-mobile"],
+      "@/*": ["./*"],
+      "@shared/*": ["../shared/*"],
+      "@ui": ["../client/components/ui"],
+      "@ui/*": ["../client/components/ui/*"]
+    },
+    "types": ["vite/client"]
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../shared/**/*.ts"],
+  "exclude": ["node_modules", "../dist"]
+}

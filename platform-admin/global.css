@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Tailwind CSS theme - Cyan/Blue modern theme
+   * tailwind.config.ts expects the following color variables to be expressed as HSL values.
+   * A different format will require also updating the theme in tailwind.config.ts.
+   */
+  :root {
+    --brand-primary: 220 100% 50%; /* #0256FF */
+    --brand-secondary: 215 19% 35%; /* #475569 */
+    --bg-canvas: 210 40% 98%; /* #F8FAFC */
+    --bg-surface: 0 0% 100%; /* #FFFFFF */
+    --bg-muted: 210 40% 96%; /* #F1F5F9 */
+    --border-subtle: 214 32% 91%; /* #E2E8F0 */
+    --text-main: 222 47% 11%; /* #0F172A */
+    --text-muted: 215 16% 47%; /* #64748B */
+    --status-success: 160 84% 39%; /* #10B981 */
+    --status-warning: 38 92% 50%; /* #F59E0B */
+    --status-error: 0 84% 60%; /* #EF4444 */
+
+    /* Tailwind / shadcn UI mapping */
+    --background: var(--bg-canvas);
+    --foreground: var(--text-main);
+    --border: var(--border-subtle);
+    --input: var(--border-subtle);
+    --primary: var(--brand-primary);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--brand-secondary);
+    --secondary-foreground: 0 0% 100%;
+    --muted: var(--bg-muted);
+    --muted-foreground: var(--text-muted);
+    --success: var(--status-success);
+    --success-foreground: 0 0% 100%;
+    --accent: var(--brand-primary);
+    --accent-foreground: 0 0% 100%;
+    --destructive: var(--status-error);
+    --destructive-foreground: 0 0% 100%;
+    --warning: var(--status-warning);
+    --warning-foreground: 222 47% 11%;
+    --highlight: 262 83% 58%;
+    --highlight-foreground: 0 0% 100%;
+    --card: var(--bg-surface);
+    --card-foreground: var(--text-main);
+    --popover: var(--bg-surface);
+    --popover-foreground: var(--text-main);
+    --ring: var(--brand-primary);
+
+    --radius: 0.75rem; /* 12px — app chrome (panels, controls, menus, modals) */
+
+    --font-sans: "Stack Sans Headline", ui-sans-serif, system-ui, sans-serif;
+
+    /* UI layer tokens — shell, panel, control */
+    --shell-max-width: 100rem;
+    --shell-padding: 1.5rem;
+    --shell-padding-md: 2rem;
+    --shell-gap: 1.5rem;
+    --shell-gap-md: 1.75rem;
+
+    --panel-radius: var(--radius);
+    --panel-padding: 1.25rem;
+    --panel-padding-md: 1.5rem;
+    --panel-shadow: 0 2px 24px rgba(15, 23, 42, 0.04);
+
+    --control-radius: var(--radius);
+    --control-height: 2.5rem;
+    --control-height-sm: 2.25rem;
+    --control-height-lg: 2.75rem;
+    --control-padding-x: 1rem;
+    --control-padding-x-sm: 0.75rem;
+
+    --chart-1: 220 100% 50%;
+    --chart-2: 262 83% 58%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 160 84% 39%;
+    --chart-5: 330 81% 60%;
+    --chart-6: 239 84% 67%;
+    --chart-7: 173 80% 40%;
+    --chart-8: 24 95% 53%;
+
+    --sidebar-background: var(--bg-surface);
+    --sidebar-foreground: var(--text-muted);
+    --sidebar-primary: var(--brand-primary);
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: var(--bg-muted);
+    --sidebar-accent-foreground: var(--text-main);
+    --sidebar-border: var(--border-subtle);
+    --sidebar-ring: var(--brand-primary);
+  }
+
+  .dark {
+    --brand-primary: 217 91% 60%; /* #3B82F6 */
+    --brand-secondary: 215 20% 65%; /* #94A3B8 */
+    --bg-canvas: 223 39% 7%; /* #0B0F19 */
+    --bg-surface: 217 33% 17%; /* #1E293B */
+    --bg-muted: 215 25% 27%; /* #334155 */
+    --border-subtle: 215 19% 35%; /* #475569 */
+    --text-main: 210 40% 98%; /* #F8FAFC */
+    --text-muted: 215 20% 65%; /* #94A3B8 */
+    --status-success: 160 84% 39%; /* #10B981 */
+    --status-warning: 38 92% 50%; /* #F59E0B */
+    --status-error: 0 84% 60%; /* #EF4444 */
+
+    /* Tailwind / shadcn UI mapping */
+    --background: var(--bg-canvas);
+    --foreground: var(--text-main);
+    --border: var(--border-subtle);
+    --input: var(--border-subtle);
+    --primary: var(--brand-primary);
+    --primary-foreground: 223 39% 7%;
+    --secondary: var(--brand-secondary);
+    --secondary-foreground: 223 39% 7%;
+    --muted: var(--bg-muted);
+    --muted-foreground: var(--text-muted);
+    --success: var(--status-success);
+    --success-foreground: 223 39% 7%;
+    --accent: var(--brand-primary);
+    --accent-foreground: 223 39% 7%;
+    --destructive: var(--status-error);
+    --destructive-foreground: 210 40% 98%;
+    --warning: var(--status-warning);
+    --warning-foreground: 210 40% 98%;
+    --highlight: 263 70% 65%;
+    --highlight-foreground: 223 39% 7%;
+    --card: var(--bg-surface);
+    --card-foreground: var(--text-main);
+    --popover: var(--bg-surface);
+    --popover-foreground: var(--text-main);
+    --ring: var(--brand-primary);
+
+    --chart-1: 220 100% 50%;
+    --chart-2: 262 83% 58%;
+    --chart-3: 38 92% 50%;
+    --chart-4: 160 84% 39%;
+    --chart-5: 330 81% 60%;
+    --chart-6: 239 84% 67%;
+    --chart-7: 173 80% 40%;
+    --chart-8: 24 95% 53%;
+
+    --sidebar-background: var(--bg-surface);
+    --sidebar-foreground: var(--text-muted);
+    --sidebar-primary: var(--brand-primary);
+    --sidebar-primary-foreground: 223 39% 7%;
+    --sidebar-accent: var(--bg-muted);
+    --sidebar-accent-foreground: var(--text-main);
+    --sidebar-border: var(--border-subtle);
+    --sidebar-ring: var(--brand-primary);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans antialiased;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  pre,
+  code {
+    overflow-x: auto;
+    white-space: pre;
+  }
+}
+
+@layer components {
+  /* Layer 1 — Page shell */
+  .ui-shell-page {
+    @apply relative min-h-full pb-8;
+  }
+
+  .ui-shell-bg {
+    @apply pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,hsl(var(--primary)/0.07),transparent_55%)];
+  }
+
+  .ui-shell-inner {
+    @apply relative z-10 mx-auto flex w-full max-w-[var(--shell-max-width)] flex-col gap-6 p-6 md:gap-7 md:p-8;
+  }
+
+  .ui-shell-inner--narrow {
+    max-width: 62.5rem;
+  }
+
+  /* Layer 2 — Panel / card surfaces */
+  .ui-panel {
+    @apply relative overflow-hidden rounded-lg border border-border/40 bg-card/70 backdrop-blur-md;
+    border-radius: var(--panel-radius);
+    box-shadow: var(--panel-shadow);
+  }
+
+  .ui-panel-padding {
+    padding: var(--panel-padding);
+  }
+
+  @media (min-width: 768px) {
+    .ui-panel-padding {
+      padding: var(--panel-padding-md);
+    }
+  }
+
+  /* Layer 3 — Controls */
+  .ui-control {
+    @apply rounded-lg text-sm;
+    height: var(--control-height);
+    border-radius: var(--control-radius);
+  }
+
+  .ui-control-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold;
+  }
+
+  .ui-control-field {
+    @apply rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--control-radius);
+  }
+
+  /* Modal overlays — blur only, no dark scrim */
+  .ui-modal-overlay {
+    @apply fixed inset-0 z-50 bg-transparent backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thumb-muted::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+    border-radius: 9999px;
+  }
+
+  .scrollbar-track-transparent::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .scrollbar-thumb-muted::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.65);
+  }
+}

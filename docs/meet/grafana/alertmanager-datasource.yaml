@@ -1,0 +1,21 @@
+# Grafana Alertmanager datasource — view Prometheus/Alertmanager alerts in Grafana UI.
+# Install on VPS (with sudo):
+#   sudo cp docs/meet/grafana/alertmanager-datasource.yaml /etc/grafana/provisioning/datasources/alertmanager.yaml
+#   sudo chown root:grafana /etc/grafana/provisioning/datasources/alertmanager.yaml
+#   sudo chmod 640 /etc/grafana/provisioning/datasources/alertmanager.yaml
+#   sudo systemctl restart grafana-server
+#
+# Or without sudo: bash docs/meet/scripts/grafana-setup.sh
+
+apiVersion: 1
+
+datasources:
+  - name: Alertmanager
+    type: alertmanager
+    uid: alertmanager
+    access: proxy
+    url: http://127.0.0.1:9093
+    editable: true
+    jsonData:
+      implementation: prometheus
+      handleGrafanaManagedAlerts: false
