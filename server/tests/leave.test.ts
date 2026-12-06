@@ -127,7 +127,7 @@ describe("Leave Routes — security & balance", () => {
     });
   });
 
-  it("rejects leave create when balance is insufficient", async () => {
+  it("does not reject leave create when balance is insufficient", async () => {
     mockOrgUser(userAId, orgAId);
     const managerId = new mongoose.Types.ObjectId();
 
@@ -185,8 +185,8 @@ describe("Leave Routes — security & balance", () => {
         reportTo: managerId.toString(),
       });
 
-    expect(response.status).toBe(400);
-    expect(response.body.error).toMatch(/Insufficient balance/i);
+    expect(response.status).not.toBe(400);
+    expect(response.body.error ?? "").not.toMatch(/Insufficient balance/i);
   });
 
   it("returns 409 when creating a leave request that overlaps an existing one", async () => {

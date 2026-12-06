@@ -34,6 +34,7 @@ export function LeaveApprovals({
   onSaveDelegation,
   onClearDelegation,
   isSavingDelegation,
+  canApprove = false,
 }: {
   approvalsList: LeaveRequest[];
   onApprove: (requestId: string) => void;
@@ -46,6 +47,7 @@ export function LeaveApprovals({
   onSaveDelegation: () => void;
   onClearDelegation: () => void;
   isSavingDelegation: boolean;
+  canApprove?: boolean;
 }) {
   return (
     <div className="space-y-6 w-full">
@@ -57,9 +59,11 @@ export function LeaveApprovals({
               Manage requests waiting for your review.
             </CardDescription>
           </div>
-          <Button onClick={onBulkApprove} className="bg-primary hover:bg-primary text-white font-bold text-sm px-4 h-9 rounded-lg border-none shadow-md shadow-primary/10">
-            Bulk Approve
-          </Button>
+          {canApprove && (
+            <Button onClick={onBulkApprove} className="bg-primary hover:bg-primary text-white font-bold text-sm px-4 h-9 rounded-lg border-none shadow-md shadow-primary/10">
+              Bulk Approve
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="p-0 w-full">
           {approvalsList.length === 0 ? (
@@ -79,7 +83,9 @@ export function LeaveApprovals({
                     <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">Total Days</TableHead>
                     <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">Reason/Notes</TableHead>
                     <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">Document</TableHead>
-                    <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm text-right">Actions</TableHead>
+                    {canApprove && (
+                      <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm text-right">Actions</TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -134,6 +140,7 @@ export function LeaveApprovals({
                             <span className="text-[10px] text-muted-foreground">—</span>
                           )}
                         </TableCell>
+                        {canApprove && (
                         <TableCell className="py-4 text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Button
@@ -150,6 +157,7 @@ export function LeaveApprovals({
                             </Button>
                           </div>
                         </TableCell>
+                        )}
                       </TableRow>
                     );
                   })}
@@ -160,6 +168,7 @@ export function LeaveApprovals({
         </CardContent>
       </Card>
 
+      {canApprove && (
       <Card className="bg-card border-border dark:border-border shadow-sm rounded-lg overflow-hidden">
         <CardHeader className="p-6 border-b border-border dark:border-border">
           <CardTitle className="text-md font-bold text-foreground">Approval delegation</CardTitle>
@@ -223,6 +232,7 @@ export function LeaveApprovals({
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }

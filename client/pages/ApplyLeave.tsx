@@ -15,7 +15,6 @@ import { useLeaveHolidays } from "@/hooks/useLeave";
 import { useTeamMembers } from "@/hooks/useTeam";
 import { calculateWorkingDays, toDateKey } from "@/lib/leaveWorkingDays";
 import { queryKeys } from "@/lib/queryKeys";
-import { buildBalanceCards } from "@/components/leave/leaveUtils";
 import { format, addDays } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import {
@@ -116,15 +115,6 @@ export default function ApplyLeave() {
   };
 
   // Queries
-  const { data: balance, isLoading: balanceLoading } = useQuery({
-    queryKey: ["leave", "balance", localUser?.id],
-    queryFn: async () => {
-      const res = await authFetch("/api/leave/balance");
-      if (!res.ok) throw new Error("Failed to fetch leave balance");
-      return res.json();
-    }
-  });
-
   const { data: membersData } = useTeamMembers(localUser?.id);
 
   const { data: policiesData } = useQuery({
@@ -137,11 +127,6 @@ export default function ApplyLeave() {
     enabled: !!localUser?.id,
   });
 
-  const myBalanceCards = useMemo(
-    () => (balance ? buildBalanceCards(balance) : []),
-    [balance]
-  );
-
   const leaveTypeOptions = useMemo(() => {
     const policies = (policiesData?.policies ?? []) as Array<{
       key: string;
@@ -149,17 +134,15 @@ export default function ApplyLeave() {
       isActive?: boolean;
       isUnpaid?: boolean;
     }>;
-    const policyByKey = new Map(policies.map((p) => [p.key, p]));
 
-    return myBalanceCards.map((card) => {
-      const policy = policyByKey.get(card.key);
-      return {
-        key: card.key,
-        label: card.label,
-        isUnpaid: !!policy?.isUnpaid || card.key === "unpaid",
-      };
-    });
-  }, [policiesData, myBalanceCards]);
+    return policies
+      .filter((policy) => policy.isActive !== false)
+      .map((policy) => ({
+        key: policy.key,
+        label: policy.label,
+        isUnpaid: !!policy.isUnpaid || policy.key === "unpaid",
+      }));
+  }, [policiesData]);
 
   useEffect(() => {
     if (leaveTypeOptions.length > 0 && !leaveTypeOptions.some((o) => o.key === leaveType)) {
@@ -198,8 +181,6 @@ export default function ApplyLeave() {
     enabled: !!leaveType,
   });
 
-  const needsReportTo = !approvalPreview || approvalPreview.approvalType === "manager";
-
   // Submit Mutation
   const createMutation = useMutation({
     mutationFn: async (payload: any) => {
@@ -233,10 +214,6 @@ export default function ApplyLeave() {
       });
     }
   });
-
-  const isUnpaidType =
-    leaveType === "unpaid" ||
-    !!leaveTypeOptions.find((o) => o.key === leaveType)?.isUnpaid;
 
   const uploadDocumentIfNeeded = async (): Promise<string | undefined> => {
     let supportingDocumentUrl = documentUrl || undefined;
@@ -295,26 +272,6 @@ export default function ApplyLeave() {
       return;
     }
 
-    if (!isUnpaidType) {
-      const currentRemaining = getRemainingDays(leaveType);
-      if (requestedDays > currentRemaining) {
-        toast({
-          variant: "destructive",
-          title: "Insufficient Balance",
-          description: `You are requesting ${requestedDays} days, but you only have ${currentRemaining} days left.`,
-        });
-        return;
-      }
-    }
-
-    if (needsReportTo && !reportTo) {
-      toast({
-        variant: "destructive",
-        description: "Please select who this leave request reports to.",
-      });
-      return;
-    }
-
     try {
       const supportingDocumentUrl = await uploadDocumentIfNeeded();
       createMutation.mutate({
@@ -362,26 +319,6 @@ export default function ApplyLeave() {
     }
   };
 
-  const getRemainingDays = (type: string) => {
-    if (type === "unpaid") return Number.POSITIVE_INFINITY;
-    if (!balance) return 0;
-    switch (type) {
-      case "annual":
-        return balance.annualTotal - balance.annualUsed;
-      case "sick":
-        return balance.sickTotal - balance.sickUsed;
-      case "casual":
-        return balance.casualTotal - balance.casualUsed;
-      case "parental":
-        return balance.parentalTotal - balance.parentalUsed;
-      default: {
-        const extra = balance.extraEntitlements?.find((item: { policyKey: string }) => item.policyKey === type);
-        if (extra) return (extra.totalDays ?? 0) - (extra.usedDays ?? 0);
-        return 0;
-      }
-    }
-  };
-
   const getLeaveTypeIcon = (type: string) => {
     switch (type) {
       case "annual":
@@ -420,9 +357,6 @@ export default function ApplyLeave() {
   );
   const myRequests = requestsData?.requests?.slice(0, 3) || [];
   const conflicts = conflictData?.conflicts || [];
-
-  const remainingSelected = getRemainingDays(leaveType);
-  const sufficientBalance = isUnpaidType || requestedDays <= remainingSelected;
 
   return (
     <MainLayout>
@@ -495,9 +429,7 @@ export default function ApplyLeave() {
                           <div className="mt-4">
                             <h4 className="text-sm font-bold text-foreground dark:text-foreground">{option.label}</h4>
                             <span className="text-[10px] text-muted-foreground dark:text-muted-foreground font-semibold mt-0.5">
-                              {option.isUnpaid
-                                ? "No balance deduction"
-                                : `${getRemainingDays(option.key)} days remaining`}
+                              {option.isUnpaid ? "Unpaid leave" : "Available on request"}
                             </span>
                           </div>
                         </div>
@@ -536,11 +468,7 @@ export default function ApplyLeave() {
 
                   {/* Calculations Banner */}
                   {requestedDays > 0 && (
-                    <div className={`p-4 rounded-lg flex items-center justify-between border ${
-                      sufficientBalance 
-                        ? "bg-primary/10/20 border-primary/20/50 text-primary dark:text-primary" 
-                        : "bg-rose-50/20 border-rose-200/50 text-rose-700 dark:text-rose-400"
-                    }`}>
+                    <div className="p-4 rounded-lg flex items-center justify-between border bg-primary/10/20 border-primary/20/50 text-primary dark:text-primary">
                       <div className="flex items-center gap-3">
                         <span className="text-3xl font-extrabold">{requestedDays}</span>
                         <div className="flex flex-col">
@@ -550,12 +478,8 @@ export default function ApplyLeave() {
                           </span>
                         </div>
                       </div>
-                      <Badge className={`font-bold px-2 py-0.5 rounded-full ${
-                        sufficientBalance 
-                          ? "bg-emerald-500 text-white" 
-                          : "bg-rose-500 text-white"
-                      }`}>
-                        {sufficientBalance ? "Sufficient balance" : "Insufficient balance"}
+                      <Badge className="bg-amber-500 text-white font-bold px-2 py-0.5 rounded-full">
+                        {approvalPreview?.approvalType === "auto" ? "Auto-approved" : "Needs approval"}
                       </Badge>
                     </div>
                   )}
@@ -625,7 +549,7 @@ export default function ApplyLeave() {
                   {/* Report to — routes approval notification */}
                   <div className="space-y-2">
                     <Label htmlFor="reportTo" className="text-sm font-bold text-muted-foreground dark:text-muted-foreground">
-                      Report to{needsReportTo ? " *" : ""}
+                      Report to
                     </Label>
                     <Select value={reportTo} onValueChange={setReportTo}>
                       <SelectTrigger className="bg-card border-border dark:border-border h-10 text-sm">
@@ -643,9 +567,7 @@ export default function ApplyLeave() {
                       </SelectContent>
                     </Select>
                     <p className="text-[10px] text-muted-foreground dark:text-muted-foreground font-medium">
-                      {needsReportTo
-                        ? "Required — this person gets the leave approval alert."
-                        : "Optional for this leave type (auto/HR approval)."}
+                      Optional — defaults to your manager or an organization admin.
                     </p>
                   </div>
 
@@ -715,9 +637,7 @@ export default function ApplyLeave() {
                         createMutation.isPending ||
                         isUploadingDocument ||
                         leaveTypeOptions.length === 0 ||
-                        (!isUnpaidType && !sufficientBalance) ||
-                        reason.trim().length < 10 ||
-                        (needsReportTo && !reportTo)
+                        reason.trim().length < 10
                       }
                       className="bg-primary hover:bg-primary text-white font-bold text-sm h-10 px-6 rounded-lg shadow-md shadow-primary/10 border-none transition-all"
                     >
@@ -733,86 +653,33 @@ export default function ApplyLeave() {
           {/* Right Column: Widgets */}
           <div className="space-y-6">
             
-            {/* My Leave Balance Widget */}
+            {/* Request summary */}
             <Card className="bg-card border-border dark:border-border shadow-sm rounded-lg overflow-hidden">
               <CardHeader className="p-6 pb-2 border-b border-border dark:border-border">
-                <CardTitle className="text-md font-bold text-foreground">My Leave Balance</CardTitle>
+                <CardTitle className="text-md font-bold text-foreground">Request Summary</CardTitle>
                 <CardDescription className="text-muted-foreground dark:text-muted-foreground text-sm font-medium">
-                  FY {new Date().getFullYear()} — remaining entitlements
+                  No leave balance is required — your approver decides.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-4 space-y-4">
-                {myBalanceCards.length === 0 ? (
-                  <p className="text-sm text-muted-foreground font-semibold py-2">
-                    No leave policies assigned yet. Ask HR to assign policies under Leave → Assignments.
-                  </p>
-                ) : (
-                  <>
-                    <div className="space-y-3.5">
-                      {myBalanceCards.map((card) => {
-                        const total = card.total || 0;
-                        const remaining = card.remaining;
-                        const pct = total > 0 ? Math.min(100, (remaining / total) * 100) : 0;
-                        const barColor =
-                          card.key === "annual" || card.category === "annual"
-                            ? "bg-emerald-500"
-                            : card.key === "sick" || card.category === "sick"
-                              ? "bg-blue-500"
-                              : card.key === "casual" || card.category === "casual"
-                                ? "bg-orange-500"
-                                : "bg-primary";
-                        return (
-                          <div key={card.key}>
-                            <div className="flex justify-between text-sm font-bold text-muted-foreground dark:text-muted-foreground mb-1">
-                              <span>{card.label}</span>
-                              <span className="text-foreground dark:text-foreground">
-                                {card.key === "unpaid"
-                                  ? "No balance deduction"
-                                  : `${remaining} / ${total} days left`}
-                              </span>
-                            </div>
-                            {card.key !== "unpaid" && (
-                              <div className="h-1.5 w-full bg-muted dark:bg-card rounded-lg overflow-hidden">
-                                <div
-                                  className={`h-full ${barColor} rounded-lg`}
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* After Request block */}
-                    {requestedDays > 0 && leaveTypeOptions.length > 0 && (
-                      <div className="mt-6 pt-5 border-t border-border dark:border-border/80 space-y-2 bg-muted/50 dark:bg-background/50 p-4 rounded-lg">
-                        <h4 className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-[0.05em] mb-2">After this request</h4>
-                        <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
-                          <span className="capitalize">{leaveTypeOptions.find((o) => o.key === leaveType)?.label || leaveType} remaining</span>
-                          <span className="font-extrabold text-foreground dark:text-foreground">
-                            {isUnpaidType
-                              ? "—"
-                              : sufficientBalance
-                                ? remainingSelected - requestedDays
-                                : 0}{" "}
-                            days
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
-                          <span>Days requested</span>
-                          <span className="font-extrabold text-primary dark:text-primary">{requestedDays} days</span>
-                        </div>
-                        <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
-                          <span>Deducted from</span>
-                          <span className="font-extrabold text-foreground dark:text-foreground">
-                            {leaveTypeOptions.find((o) => o.key === leaveType)?.label || leaveType}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
+              <CardContent className="p-4 space-y-3">
+                <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
+                  <span>Leave type</span>
+                  <span className="font-extrabold text-foreground dark:text-foreground">
+                    {leaveTypeOptions.find((o) => o.key === leaveType)?.label || leaveType}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
+                  <span>Days requested</span>
+                  <span className="font-extrabold text-primary dark:text-primary">
+                    {requestedDays > 0 ? `${requestedDays} days` : "—"}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm font-semibold text-muted-foreground dark:text-muted-foreground">
+                  <span>Approval</span>
+                  <span className="font-extrabold text-foreground dark:text-foreground">
+                    {approvalPreview?.approvalType === "auto" ? "Auto-approved" : "Pending approval"}
+                  </span>
+                </div>
               </CardContent>
             </Card>
 
@@ -827,7 +694,7 @@ export default function ApplyLeave() {
               <CardContent className="p-5">
                 {approvalPreview?.approvalType === "auto" ? (
                   <p className="text-sm text-muted-foreground font-semibold">
-                    This leave type is auto-approved. Your balance will be deducted immediately upon submission.
+                    This leave type is auto-approved and will be recorded immediately.
                   </p>
                 ) : (
                 <div className="relative pl-6 border-l border-border dark:border-border space-y-6">

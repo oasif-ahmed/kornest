@@ -96,10 +96,8 @@ export async function deductLeaveWithAudit(options: {
   actorId?: mongoose.Types.ObjectId | string;
   requestId?: mongoose.Types.ObjectId | string;
 }) {
-  const remainingBefore = getRemainingDays(options.balance.toObject(), options.leaveType);
-  if (options.days > remainingBefore) {
-    throw new Error("INSUFFICIENT_BALANCE");
-  }
+  // Balance is informational only: approved leave is always recorded, even
+  // when the employee has no entitlement left for this leave type.
   deductLeaveFromBalance(options.balance, options.leaveType, options.days);
   await options.balance.save();
   const remainingAfter = getRemainingDays(options.balance.toObject(), options.leaveType);

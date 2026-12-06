@@ -57,7 +57,9 @@ export function LeaveTabNav({
     { id: "dashboard", label: "Dashboard" },
     { id: "requests", label: requestsLabel },
     { id: "calendar", label: "Calendar" },
-    { id: "approvals", label: "Approvals", badge: approvalsBadge },
+    ...(isHRAdmin
+      ? [{ id: "approvals" as const, label: "Approvals", badge: approvalsBadge }]
+      : []),
     { id: "balance", label: "My Balance" },
     { id: "history", label: "History" },
   ];

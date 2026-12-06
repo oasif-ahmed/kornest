@@ -486,29 +486,6 @@ async function ensureUserLeaveBalance(
   return balance;
 }
 
-function getAssignedPolicyKeys(balance: any): Set<string> {
-  const keys = new Set<string>();
-  for (const item of balance?.policyAssignments ?? []) {
-    if (item?.policyKey) keys.add(item.policyKey);
-  }
-  // Legacy balances with totals but no assignment rows
-  if (!(balance?.policyAssignments?.length)) {
-    for (const key of STANDARD_LEAVE_KEYS) {
-      if ((balance?.[`${key}Total`] ?? 0) > 0 || (balance?.[`${key}Used`] ?? 0) > 0) {
-        keys.add(key);
-      }
-    }
-    for (const item of balance?.extraEntitlements ?? []) {
-      if (item?.policyKey) keys.add(item.policyKey);
-    }
-  }
-  return keys;
-}
-
-function balanceHasLeaveType(balance: any, leaveType: string): boolean {
-  return getAssignedPolicyKeys(balance).has(leaveType);
-}
-
 /** Drop leftover entitlements that are not in policyAssignments (old auto-sync junk). */
 function pruneUnassignedEntitlements(balance: any): boolean {
   const assignments = balance.policyAssignments ?? [];
@@ -707,7 +684,6 @@ export const createLeaveRequest: RequestHandler = async (req, res) => {
     const resolvedHandoverTo =
       handoverTo && mongoose.Types.ObjectId.isValid(handoverTo) ? handoverTo : undefined;
 
-    const approvalTypeEarly = await resolveApprovalType(currentUser.organizationId, leaveType);
     let resolvedReportTo: mongoose.Types.ObjectId | undefined;
     if (reportTo) {
       const reportCheck = await resolveValidReportTo(currentUser.organizationId, currentUser._id, reportTo);
@@ -715,8 +691,6 @@ export const createLeaveRequest: RequestHandler = async (req, res) => {
         return res.status(400).json({ error: reportCheck.error });
       }
       resolvedReportTo = reportCheck.id;
-    } else if (!isDraft && approvalTypeEarly === "manager") {
-      return res.status(400).json({ error: "Please select who this leave request reports to" });
     }
 
     const orgId = currentUser.organizationId.toString();
@@ -783,20 +757,9 @@ export const createLeaveRequest: RequestHandler = async (req, res) => {
 
     const ruleConfig = await getPolicyRuleConfig(currentUser.organizationId, leaveType);
 
+    // Balance is not a gate for submitting a request — the approver decides.
+    // Keep the balance document available so approved days are recorded.
     const balance = await ensureUserLeaveBalance(currentUser._id, currentUser.organizationId);
-    if (!balanceHasLeaveType(balance.toObject(), leaveType)) {
-      return res.status(400).json({
-        error: "This leave type is not assigned to you. Ask HR to assign a leave policy first.",
-      });
-    }
-    if (!ruleConfig.isUnpaid) {
-      const remaining = getRemainingDays(balance.toObject(), leaveType);
-      if (totalDays > remaining) {
-        return res.status(400).json({
-          error: `Insufficient balance. You have ${remaining} day(s) remaining but requested ${totalDays}.`,
-        });
-      }
-    }
 
     const approvalType = await resolveApprovalType(currentUser.organizationId, leaveType);
     const requesterName = `${currentUser.firstName} ${currentUser.lastName}`;
@@ -1039,19 +1002,6 @@ export const updateLeaveRequest: RequestHandler = async (req, res) => {
 
       const ruleConfig = await getPolicyRuleConfig(request.organizationId, request.leaveType);
       const submitBalance = await ensureUserLeaveBalance(request.userId, request.organizationId);
-      if (!balanceHasLeaveType(submitBalance.toObject(), request.leaveType)) {
-        return res.status(400).json({
-          error: "This leave type is not assigned to you. Ask HR to assign a leave policy first.",
-        });
-      }
-      if (!ruleConfig.isUnpaid) {
-        const remaining = getRemainingDays(submitBalance.toObject(), request.leaveType);
-        if (request.totalDays > remaining) {
-          return res.status(400).json({
-            error: `Insufficient balance. You have ${remaining} day(s) remaining but requested ${request.totalDays}.`,
-          });
-        }
-      }
 
       const approvalType = await resolveApprovalType(request.organizationId, request.leaveType);
       const requesterName = `${currentUser.firstName} ${currentUser.lastName}`;
@@ -1059,18 +1009,7 @@ export const updateLeaveRequest: RequestHandler = async (req, res) => {
 
       let resolvedReportTo: mongoose.Types.ObjectId | undefined;
       const reportToInput = req.body.reportTo ?? (request as any).reportTo;
-      if (approvalType === "manager") {
-        const reportCheck = await resolveValidReportTo(
-          request.organizationId,
-          currentUser._id,
-          reportToInput?._id ?? reportToInput
-        );
-        if (!reportCheck.ok) {
-          return res.status(400).json({ error: reportCheck.error });
-        }
-        resolvedReportTo = reportCheck.id;
-        (request as any).reportTo = resolvedReportTo;
-      } else if (reportToInput) {
+      if (reportToInput) {
         const reportCheck = await resolveValidReportTo(
           request.organizationId,
           currentUser._id,
@@ -1298,15 +1237,6 @@ export const updateLeaveRequest: RequestHandler = async (req, res) => {
       let isUnpaidLeaveType = false;
       if (willFinalize) {
         isUnpaidLeaveType = (await getPolicyRuleConfig(request.organizationId, request.leaveType)).isUnpaid;
-        if (!isUnpaidLeaveType) {
-          const balance = await ensureUserLeaveBalance(request.userId, request.organizationId);
-          const remaining = getRemainingDays(balance.toObject(), request.leaveType);
-          if (request.totalDays > remaining) {
-            return res.status(400).json({
-              error: `Insufficient balance. Employee has ${remaining} day(s) remaining but request requires ${request.totalDays}.`,
-            });
-          }
-        }
       }
 
       if (currentStepIndex !== -1) {
@@ -1317,14 +1247,7 @@ export const updateLeaveRequest: RequestHandler = async (req, res) => {
           request.approvalFlow[currentStepIndex + 1].status = "pending";
         } else {
           request.status = "approved";
-          try {
-            await finalizeLeaveApproval(request, userId, finalizeName, { isUnpaid: isUnpaidLeaveType });
-          } catch (err: any) {
-            if (err?.message === "INSUFFICIENT_BALANCE") {
-              return res.status(400).json({ error: "Insufficient leave balance to approve this request" });
-            }
-            throw err;
-          }
+          await finalizeLeaveApproval(request, userId, finalizeName, { isUnpaid: isUnpaidLeaveType });
         }
       } else {
         request.status = "approved";
@@ -1332,14 +1255,7 @@ export const updateLeaveRequest: RequestHandler = async (req, res) => {
           step.status = "done";
           step.updatedAt = new Date();
         });
-        try {
-          await finalizeLeaveApproval(request, userId, finalizeName, { isUnpaid: isUnpaidLeaveType });
-        } catch (err: any) {
-          if (err?.message === "INSUFFICIENT_BALANCE") {
-            return res.status(400).json({ error: "Insufficient leave balance to approve this request" });
-          }
-          throw err;
-        }
+        await finalizeLeaveApproval(request, userId, finalizeName, { isUnpaid: isUnpaidLeaveType });
       }
 
       await request.save();

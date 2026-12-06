@@ -1173,6 +1173,7 @@ export default function LeaveManagement() {
               onApprove={(id) => handleAction(id, "approve")}
               onViewHistory={() => setActiveTab("history")}
               onViewApprovals={() => setActiveTab("approvals")}
+              canApprove={isHRAdmin}
               holidays={holidays}
               showScopeToggle={showScopeToggle}
               scope={requestScope}
@@ -1302,7 +1303,7 @@ export default function LeaveManagement() {
           )}
 
           {/* 5. Approvals Tab */}
-          {activeTab === "approvals" && (
+          {activeTab === "approvals" && isHRAdmin && (
             <LeaveApprovals
               approvalsList={approvalsList}
               onApprove={(id) => handleAction(id, "approve")}
@@ -1315,6 +1316,7 @@ export default function LeaveManagement() {
               onSaveDelegation={handleSaveDelegation}
               onClearDelegation={handleClearDelegation}
               isSavingDelegation={saveDelegationMutation.isPending}
+              canApprove={isHRAdmin}
             />
           )}
 

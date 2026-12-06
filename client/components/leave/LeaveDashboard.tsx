@@ -225,7 +225,9 @@ export function LeaveDashboard({
                         <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">To</TableHead>
                         <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">Days</TableHead>
                         <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm">Status</TableHead>
-                        <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm text-right">Actions</TableHead>
+                        {isHRAdmin && (
+                          <TableHead className="font-bold text-muted-foreground dark:text-muted-foreground text-sm text-right">Actions</TableHead>
+                        )}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -268,24 +270,26 @@ export function LeaveDashboard({
                             <TableCell className="py-3.5">
                               {getStatusBadge(req.status)}
                             </TableCell>
-                            <TableCell className="py-3.5 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <Button
-                                  onClick={() => onApprove(req.id)}
-                                  size="icon"
-                                  className="h-7 w-7 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg border-none transition-colors"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                </Button>
-                                <Button
-                                  onClick={() => onReject(req.id, `${employee.firstName} ${employee.lastName}`)}
-                                  size="icon"
-                                  className="h-7 w-7 bg-rose-500 hover:bg-rose-600 text-white rounded-lg border-none transition-colors"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </Button>
-                              </div>
-                            </TableCell>
+                            {isHRAdmin && (
+                              <TableCell className="py-3.5 text-right">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <Button
+                                    onClick={() => onApprove(req.id)}
+                                    size="icon"
+                                    className="h-7 w-7 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg border-none transition-colors"
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                  </Button>
+                                  <Button
+                                    onClick={() => onReject(req.id, `${employee.firstName} ${employee.lastName}`)}
+                                    size="icon"
+                                    className="h-7 w-7 bg-rose-500 hover:bg-rose-600 text-white rounded-lg border-none transition-colors"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            )}
                           </TableRow>
                         );
                       })}

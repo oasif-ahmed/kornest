@@ -38,6 +38,7 @@ export function LeaveCalendar({
   calendarPendingApprovals,
   pendingCount,
   onApprove,
+  canApprove,
   onViewHistory,
   onViewApprovals,
   holidays,
@@ -60,6 +61,7 @@ export function LeaveCalendar({
   calendarPendingApprovals: LeaveRequest[];
   pendingCount: number;
   onApprove: (requestId: string) => void;
+  canApprove: boolean;
   onViewHistory: () => void;
   onViewApprovals: () => void;
   holidays: HolidayItem[];
@@ -328,6 +330,7 @@ export function LeaveCalendar({
           </div>
         </Card>
 
+        {canApprove && (
         <Card className="bg-card border-border dark:border-border shadow-sm rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -375,6 +378,7 @@ export function LeaveCalendar({
             )}
           </div>
         </Card>
+        )}
       </div>
     </div>
   );
