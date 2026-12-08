@@ -470,9 +470,22 @@ export default function Projects() {
                     <Input
                       id="project-due-date"
                       type="date"
+                      min={new Date().toISOString().split("T")[0]}
                       className="h-11 border-border/60 bg-muted/30 focus-visible:ring-primary/30"
                       value={newProject.dueDate}
-                      onChange={(e) => setNewProject({ ...newProject, dueDate: e.target.value })}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const today = new Date().toISOString().split("T")[0];
+                        if (val && val < today) {
+                          toast({
+                            variant: "destructive",
+                            title: "Invalid date",
+                            description: "You can't select past dates.",
+                          });
+                          return;
+                        }
+                        setNewProject({ ...newProject, dueDate: val });
+                      }}
                     />
                   </div>
 
@@ -564,29 +577,6 @@ export default function Projects() {
                               </SelectTrigger>
                               <SelectContent>
                                 {PROJECT_PRIORITY_VALUES.map((value) => (
-                                  <SelectItem key={value} value={value}>
-                                    {value}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                              <Timer className="size-3.5 text-muted-foreground" />
-                              Est. effort
-                            </Label>
-                            <Select
-                              value={newProject.effort}
-                              onValueChange={(v) =>
-                                setNewProject({ ...newProject, effort: v as typeof newProject.effort })
-                              }
-                            >
-                              <SelectTrigger className="h-11 border-border/60 bg-card/80 max-md:w-full">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {PROJECT_EFFORT_VALUES.map((value) => (
                                   <SelectItem key={value} value={value}>
                                     {value}
                                   </SelectItem>

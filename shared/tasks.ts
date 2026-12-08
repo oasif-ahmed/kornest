@@ -7,7 +7,7 @@ export type SprintStatus = "PLANNED" | "ACTIVE" | "COMPLETED";
 
 export interface TaskSubmission {
   content?: string;
-  attachments?: { type: "image" | "video"; url: string; name?: string }[];
+  attachments?: { type: "image" | "video" | "file" | "doc"; url: string; name?: string }[];
   submittedAt?: string;
   submittedBy?: string;
   submittedById?: string;
@@ -32,7 +32,7 @@ export interface TaskDto {
   backlogRank?: number;
   sprintRank?: number;
   position?: number;
-  attachments?: { type: "image" | "video"; url: string; name?: string }[];
+  attachments?: { type: "image" | "video" | "file" | "doc"; url: string; name?: string }[];
   commentsCount?: number;
   submissions?: TaskSubmission[];
   /** Create/update payload helper — not always persisted as a top-level field */

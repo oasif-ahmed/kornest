@@ -184,7 +184,7 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
         ? null
         : formData.sprintId;
         
-      const uploadedAttachments: { type: "image" | "video"; url: string; name: string }[] = [];
+      const uploadedAttachments: { type: "image" | "video" | "file" | "doc"; url: string; name: string }[] = [];
       for (const file of attachments) {
         const { url } = await uploadOrgFile(file, {
           source: "task",
@@ -192,7 +192,11 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
           userId: user?.id,
         });
         uploadedAttachments.push({
-          type: file.type.startsWith("image") ? "image" : "video",
+          type: file.type.startsWith("image")
+            ? "image"
+            : file.type.startsWith("video")
+              ? "video"
+              : "file",
           url,
           name: file.name,
         });
@@ -618,6 +622,7 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                         value={formData.dueDate}
                         onChange={(value) => setFormData((prev) => ({ ...prev, dueDate: value }))}
                         placeholder="Select due date"
+                        disablePastDates
                       />
                     </div>
                   </div>
@@ -754,13 +759,13 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                     className="h-11 w-full border-2 border-dashed border-border/60 bg-card/60 transition-colors hover:border-primary hover:bg-primary/5"
                   >
                     <Upload size={16} className="mr-2 text-primary" />
-                    <span className="text-muted-foreground">Add images or videos</span>
+                    <span className="text-muted-foreground">Add files, PDFs, images, or videos</span>
                   </Button>
                   <input
                     ref={fileInputRef}
                     type="file"
                     multiple
-                    accept="image/*,video/*"
+                    accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
                     onChange={handleFileChange}
                     className="hidden"
                     title="Upload attachments"

@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const attachmentSchema = new mongoose.Schema({
-  type: { type: String, enum: ["image", "video"], required: true },
+  type: { type: String, enum: ["image", "video", "file", "doc"], required: true },
   url: { type: String, required: true },
   name: { type: String },
 }, { _id: false });

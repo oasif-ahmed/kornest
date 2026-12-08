@@ -1,6 +1,7 @@
 import * as React from "react";
-import { format, isValid, parse, parseISO } from "date-fns";
+import { format, isBefore, isValid, parse, parseISO, startOfDay } from "date-fns";
 import { Calendar as CalendarIcon, X } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -17,6 +18,7 @@ interface DatePickerProps {
   className?: string;
   id?: string;
   name?: string;
+  disablePastDates?: boolean;
 }
 
 /** Accept yyyy-MM-dd or ISO datetime; return a valid Date or undefined. */
@@ -43,13 +45,23 @@ export function DatePicker({
   className,
   id,
   name,
+  disablePastDates = false,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const { toast } = useToast();
 
   const date = parseDateValue(value);
 
   const handleSelect = (selectedDate: Date | undefined) => {
     if (selectedDate && isValid(selectedDate)) {
+      if (disablePastDates && isBefore(startOfDay(selectedDate), startOfDay(new Date()))) {
+        toast({
+          title: "Invalid date",
+          description: "You can't select past dates.",
+          variant: "destructive",
+        });
+        return;
+      }
       onChange?.(format(selectedDate, "yyyy-MM-dd"));
     }
     setOpen(false);
@@ -109,6 +121,7 @@ export function DatePicker({
           mode="single"
           selected={date}
           onSelect={handleSelect}
+          disabled={disablePastDates ? { before: startOfDay(new Date()) } : undefined}
           initialFocus
           className="rounded-lg"
         />

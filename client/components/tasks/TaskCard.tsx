@@ -211,7 +211,7 @@ export function TaskCard({ task, onEdit, onDelete, onClick }: TaskCardProps) {
                   <ImageIcon size={18} className="text-muted-foreground" />
                 </div>
               </>
-            ) : (
+            ) : coverAttachment.type === "video" ? (
               <>
                 <video
                   src={coverAttachment.url}
@@ -223,6 +223,11 @@ export function TaskCard({ task, onEdit, onDelete, onClick }: TaskCardProps) {
                   </div>
                 </div>
               </>
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center gap-2 bg-muted/40 px-4 text-sm font-medium text-foreground">
+                <FileText size={18} className="shrink-0 text-primary" />
+                <span className="truncate">{coverAttachment.name || "Attachment"}</span>
+              </div>
             )}
             {task.attachments && task.attachments.length > 1 && (
               <span className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 rounded-md border border-border/40 bg-card/90 px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm backdrop-blur-sm">
@@ -356,13 +361,17 @@ export function TaskCard({ task, onEdit, onDelete, onClick }: TaskCardProps) {
                         if (fallback) fallback.style.display = "flex";
                       }}
                     />
-                  ) : (
+                  ) : att.type === "video" ? (
                     <>
                       <video src={att.url} className="size-full object-cover" />
                       <div className="absolute inset-0 flex items-center justify-center bg-foreground/20">
                         <Play size={10} className="text-primary-foreground" />
                       </div>
                     </>
+                  ) : (
+                    <div className="flex size-full items-center justify-center bg-muted/40" title={att.name || "Attachment"}>
+                      <FileText size={14} className="text-primary" />
+                    </div>
                   )}
                   <div className="hidden size-full items-center justify-center">
                     {att.type === "image" ? (

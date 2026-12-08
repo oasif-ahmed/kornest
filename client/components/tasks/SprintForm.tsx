@@ -390,7 +390,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                         <Calendar className="size-3.5 text-muted-foreground" />
                         Start date
                       </Label>
-                      <DatePicker value={formData.startDate} onChange={handleStartDateChange} />
+                      <DatePicker value={formData.startDate} onChange={handleStartDateChange} disablePastDates />
                     </div>
                   </div>
 
@@ -403,6 +403,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                       value={formData.endDate}
                       onChange={handleEndDateChange}
                       placeholder="Select end date"
+                      disablePastDates
                       className={cn(
                         duration !== "custom" && "cursor-not-allowed opacity-70"
                       )}

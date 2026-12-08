@@ -660,6 +660,19 @@ export function TaskDetailDialog({ open, task, onClose, onSave, onDelete }: Task
                           </h3>
                           <div className="flex flex-wrap gap-2">
                             {task.attachments.map((att, idx) => (
+                              att.type === "file" || att.type === "doc" ? (
+                                <a
+                                  key={idx}
+                                  href={att.url}
+                                  target={att.type === "file" ? "_blank" : undefined}
+                                  rel={att.type === "file" ? "noopener noreferrer" : undefined}
+                                  className="flex h-[72px] max-w-[160px] items-center gap-2 rounded-md border border-border/50 bg-muted/30 px-2.5 text-xs font-medium text-foreground hover:bg-muted/60"
+                                  title={att.name || "Attachment"}
+                                >
+                                  <FileText size={16} className="shrink-0 text-primary" />
+                                  <span className="truncate">{att.name || "Attachment"}</span>
+                                </a>
+                              ) : (
                               <button
                                 key={idx}
                                 type="button"
@@ -686,6 +699,7 @@ export function TaskDetailDialog({ open, task, onClose, onSave, onDelete }: Task
                                   <Maximize2 size={14} className="text-primary-foreground" />
                                 </div>
                               </button>
+                              )
                             ))}
                           </div>
                         </section>

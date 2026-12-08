@@ -107,7 +107,7 @@ async function enrichComments(comments: any[] | undefined | null): Promise<any[]
 }
 
 const attachmentSchema = z.object({
-  type: z.enum(["image", "video"]),
+  type: z.enum(["image", "video", "file", "doc"]),
   url: z.string(),
   name: z.string().optional(),
 });
