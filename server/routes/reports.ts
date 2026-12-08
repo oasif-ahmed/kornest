@@ -5,7 +5,7 @@ import { requireOrgContext } from "../lib/featureGate";
 import { requireOrgAdmin } from "../lib/orgAdminAuth";
 import { computeFlowMetrics } from "../../shared/flowMetrics";
 import { simulateThroughputForecast } from "../../shared/monteCarlo";
-import { sprintCompletedPoints } from "../../shared/sprintMetrics";
+import { sprintCompletedTasks } from "../../shared/sprintMetrics";
 
 function csvEscape(value: unknown): string {
   const s = value == null ? "" : String(value);
@@ -81,16 +81,16 @@ export const getFlowMetrics: RequestHandler = async (req, res) => {
   }
 };
 
-/** Monte Carlo forecast from completed sprint velocities (AGILE-P3-004). */
+/** Monte Carlo forecast from completed sprint throughput (AGILE-P3-004). */
 export const getForecast: RequestHandler = async (req, res) => {
   try {
     const ctx = await requireOrgContext(req, res);
     if (!ctx) return;
 
     const lastN = Math.min(Math.max(parseInt(String(req.query.lastN || "6"), 10) || 6, 1), 20);
-    const remainingPoints = Math.max(
+    const remainingTasks = Math.max(
       0,
-      parseFloat(String(req.query.remainingPoints ?? "0")) || 0
+      parseFloat(String(req.query.remainingTasks ?? "0")) || 0
     );
     const projectId =
       typeof req.query.projectId === "string" && req.query.projectId.trim()
@@ -120,8 +120,8 @@ export const getForecast: RequestHandler = async (req, res) => {
       .limit(lastN)
       .lean();
 
-    const historicalCompletedPoints = completed
-      .map((s: any) => sprintCompletedPoints(s))
+    const historicalCompletedTasks = completed
+      .map((s: any) => sprintCompletedTasks(s))
       .filter((n: number) => Number.isFinite(n));
 
     let sprintLengthDays = 14;
@@ -132,31 +132,27 @@ export const getForecast: RequestHandler = async (req, res) => {
       if (ms > 0) sprintLengthDays = Math.max(1, Math.round(ms / (24 * 60 * 60 * 1000)));
     }
 
-    let remaining = remainingPoints;
-    if (!Object.prototype.hasOwnProperty.call(req.query, "remainingPoints")) {
+    let remaining = remainingTasks;
+    if (!Object.prototype.hasOwnProperty.call(req.query, "remainingTasks")) {
       const openFilter: Record<string, unknown> = {
         organizationId: ctx.org._id,
         status: { $ne: "done" },
       };
       if (projectId) openFilter.projectId = new mongoose.Types.ObjectId(projectId);
-      const openTasks = await (Task as any).find(openFilter).select("storyPoints").lean();
-      remaining = openTasks.reduce(
-        (sum: number, t: any) => sum + (Number(t.storyPoints) || 0),
-        0
-      );
+      remaining = await (Task as any).countDocuments(openFilter);
     }
 
     const forecast = simulateThroughputForecast({
-      historicalCompletedPoints,
-      remainingPoints: remaining,
+      historicalCompletedTasks,
+      remainingTasks: remaining,
       sprintLengthDays,
       trials: 5000,
     });
 
     res.json({
       ...forecast,
-      remainingPoints: remaining,
-      velocitySamples: historicalCompletedPoints,
+      remainingTasks: remaining,
+      throughputSamples: historicalCompletedTasks,
     });
   } catch (error) {
     console.error("[reports] forecast:", error);
@@ -197,7 +193,7 @@ export const exportTasksCsv: RequestHandler = async (req, res) => {
       (Task as any)
         .find(filter)
         .select(
-          "title type status priority storyPoints sprintId projectId assignees labels isBlocked createdAt updatedAt"
+          "title type status priority sprintId projectId assignees labels isBlocked createdAt updatedAt"
         )
         .lean(),
       (Sprint as any).find({ organizationId: ctx.org._id }).select("name").lean(),
@@ -213,7 +209,6 @@ export const exportTasksCsv: RequestHandler = async (req, res) => {
       "type",
       "status",
       "priority",
-      "storyPoints",
       "sprint",
       "projectId",
       "assignees",
@@ -231,7 +226,6 @@ export const exportTasksCsv: RequestHandler = async (req, res) => {
           csvEscape(t.type),
           csvEscape(t.status),
           csvEscape(t.priority),
-          csvEscape(t.storyPoints ?? 0),
           csvEscape(t.sprintId ? sprintName.get(t.sprintId.toString()) || t.sprintId : ""),
           csvEscape(t.projectId?.toString?.() || ""),
           csvEscape((t.assignees || []).join(";")),

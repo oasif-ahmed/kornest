@@ -83,11 +83,9 @@ export function SprintCard({
     data: { type: "Sprint", sprint },
   });
 
-  const totalPoints = tasks.reduce((sum, task) => sum + (task.storyPoints || 0), 0);
-  const completedPoints = tasks
-    .filter((t) => t.status === "done")
-    .reduce((sum, task) => sum + (task.storyPoints || 0), 0);
-  const capacityLoad = computeCapacityLoad(totalPoints, sprint.capacityPoints);
+  const totalTasks = tasks.length;
+  const completedTasks = tasks.filter((t) => t.status === "done").length;
+  const capacityLoad = computeCapacityLoad(totalTasks, sprint.capacityTasks);
   const showCapacity =
     sprint.status === "PLANNED" || sprint.status === "ACTIVE";
 
@@ -187,15 +185,15 @@ export function SprintCard({
               </div>
               <div className="flex items-center justify-start gap-1.5 sm:justify-end">
                 <span className="text-muted-foreground">
-                  {sprint.status === "PLANNED" ? "Planned" : "Points"}
+                  {sprint.status === "PLANNED" ? "Planned" : "Done"}
                 </span>
                 <span className="font-mono font-bold tabular-nums text-foreground">
                   {sprint.status === "PLANNED"
-                    ? totalPoints
-                    : `${completedPoints}/${totalPoints}`}
+                    ? totalTasks
+                    : `${completedTasks}/${totalTasks}`}
                 </span>
               </div>
-              {showCapacity && capacityLoad.capacityPoints != null && (
+              {showCapacity && capacityLoad.capacityTasks != null && (
                 <div className="mt-1.5 space-y-1">
                   <div className="flex items-center justify-start gap-1.5 sm:justify-end">
                     <span className="text-muted-foreground">Capacity</span>
@@ -207,7 +205,7 @@ export function SprintCard({
                           : "text-foreground"
                       )}
                     >
-                      {capacityLoad.plannedPoints}/{capacityLoad.capacityPoints}
+                      {capacityLoad.plannedTasks}/{capacityLoad.capacityTasks}
                     </span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">

@@ -238,7 +238,7 @@ describe("Sprint complete — metrics snapshot", () => {
     delete process.env.AUTH_STRICT;
   });
 
-  it("stores committedPoints and completedPoints and moves incomplete tasks", async () => {
+  it("stores committedTasks and completedTasks and moves incomplete tasks", async () => {
     mockOrgUser(userAId, orgAId);
 
     const sprintDoc = {
@@ -264,10 +264,10 @@ describe("Sprint complete — metrics snapshot", () => {
     (Task.find as any).mockReturnValue({
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
-        { status: "done", storyPoints: 8 },
-        { status: "done", storyPoints: 5 },
-        { status: "todo", storyPoints: 3 },
-        { status: "in-progress", storyPoints: 2 },
+        { status: "done" },
+        { status: "done" },
+        { status: "todo" },
+        { status: "in-progress" },
       ]),
     });
 
@@ -285,18 +285,18 @@ describe("Sprint complete — metrics snapshot", () => {
     );
     expect(sprintDoc.status).toBe("COMPLETED");
     expect(sprintDoc.metrics).toMatchObject({
-      committedPoints: 18,
-      completedPoints: 13,
+      committedTasks: 4,
+      completedTasks: 2,
       carryOverCount: 2,
-      carryOverPoints: 5,
+      carryOverTasks: 2,
     });
     expect(sprintDoc.metrics.completedAt).toBeInstanceOf(Date);
     expect(sprintDoc.save).toHaveBeenCalled();
     expect(response.body.metrics).toMatchObject({
-      committedPoints: 18,
-      completedPoints: 13,
+      committedTasks: 4,
+      completedTasks: 2,
       carryOverCount: 2,
-      carryOverPoints: 5,
+      carryOverTasks: 2,
     });
     expect(response.body.metrics.completedAt).toBeTruthy();
   });
@@ -335,8 +335,8 @@ describe("Sprint complete — metrics snapshot", () => {
     (Task.find as any).mockReturnValue({
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([
-        { status: "done", storyPoints: 10 },
-        { status: "todo", storyPoints: 4 },
+        { status: "done" },
+        { status: "todo" },
       ]),
     });
     (Task.updateMany as any).mockResolvedValue({ modifiedCount: 1 });
@@ -352,10 +352,10 @@ describe("Sprint complete — metrics snapshot", () => {
       { $set: { sprintId: nextSprintId.toString() } }
     );
     expect(response.body.metrics).toMatchObject({
-      committedPoints: 14,
-      completedPoints: 10,
+      committedTasks: 2,
+      completedTasks: 1,
       carryOverCount: 1,
-      carryOverPoints: 4,
+      carryOverTasks: 1,
     });
     expect(response.body.resolution).toBe("next_sprint");
   });
@@ -462,18 +462,18 @@ describe("Sprint projectId (AGILE-P1-004)", () => {
     );
   });
 
-  it("creates sprint with capacityPoints", async () => {
+  it("creates sprint with capacityTasks", async () => {
     (Sprint.countDocuments as any).mockResolvedValue(0);
 
     const created = {
       _id: sprintId,
       name: "Capacity sprint",
-      capacityPoints: 40,
+      capacityTasks: 40,
       organizationId: orgId,
       toJSON: () => ({
         id: sprintId.toString(),
         name: "Capacity sprint",
-        capacityPoints: 40,
+        capacityTasks: 40,
         projectId: null,
       }),
     };
@@ -484,14 +484,14 @@ describe("Sprint projectId (AGILE-P1-004)", () => {
       .set("x-user-id", userId.toString())
       .send({
         name: "Capacity sprint",
-        capacityPoints: 40,
+        capacityTasks: 40,
       });
 
     expect(response.status).toBe(201);
     expect(Sprint.create).toHaveBeenCalledWith(
       expect.objectContaining({
         name: "Capacity sprint",
-        capacityPoints: 40,
+        capacityTasks: 40,
       })
     );
   });

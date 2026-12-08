@@ -29,7 +29,6 @@ export interface TaskDto {
   projectId?: string | null;
   teamId?: string | null;
   parentId?: string | null;
-  storyPoints?: number;
   backlogRank?: number;
   sprintRank?: number;
   position?: number;
@@ -54,15 +53,15 @@ export interface SprintDto {
   projectId?: string | null;
   /** Multi-project / portfolio sprint membership (AGILE-P3-005). */
   projectIds?: string[];
-  capacityPoints?: number | null;
+  capacityTasks?: number | null;
   retrospective?: string;
   createdAt?: string;
   updatedAt?: string;
   metrics?: {
-    committedPoints?: number;
-    completedPoints?: number;
+    committedTasks?: number;
+    completedTasks?: number;
     carryOverCount?: number;
-    carryOverPoints?: number;
+    carryOverTasks?: number;
     completedAt?: string;
   } | null;
 }

@@ -12,14 +12,14 @@ describe("computeBurndownSeries", () => {
       startDate: start,
       endDate: end,
       now: "2026-07-01T12:00:00.000Z",
-      committedBaseline: 30,
-      tasks: [{ id: "t1", storyPoints: 30, status: "todo", sprintId }],
+      committedBaseline: 1,
+      tasks: [{ id: "t1", status: "todo", sprintId }],
       history: [],
     });
 
-    expect(result.initialPoints).toBe(30);
-    expect(result.days[0].idealPoints).toBe(30);
-    expect(result.days[result.days.length - 1].idealPoints).toBe(0);
+    expect(result.initialTasks).toBe(1);
+    expect(result.days[0].idealTasks).toBe(1);
+    expect(result.days[result.days.length - 1].idealTasks).toBe(0);
   });
 
   it("reduces remaining when work is marked done", () => {
@@ -28,7 +28,7 @@ describe("computeBurndownSeries", () => {
       startDate: start,
       endDate: end,
       now: "2026-07-03T12:00:00.000Z",
-      tasks: [{ id: "t1", storyPoints: 10, status: "done", sprintId }],
+      tasks: [{ id: "t1", status: "done", sprintId }],
       history: [
         {
           taskId: "t1",
@@ -41,18 +41,18 @@ describe("computeBurndownSeries", () => {
     });
 
     // Day 0 (Jul 1): still open
-    expect(result.days[0].remainingPoints).toBe(10);
+    expect(result.days[0].remainingTasks).toBe(1);
     // Day 1 (Jul 2): done
-    expect(result.days[1].remainingPoints).toBe(0);
+    expect(result.days[1].remainingTasks).toBe(0);
   });
 
-  it("adds points back when work is reopened", () => {
+  it("adds work back when a task is reopened", () => {
     const result = computeBurndownSeries({
       sprintId,
       startDate: start,
       endDate: end,
       now: "2026-07-04T12:00:00.000Z",
-      tasks: [{ id: "t1", storyPoints: 8, status: "todo", sprintId }],
+      tasks: [{ id: "t1", status: "todo", sprintId }],
       history: [
         {
           taskId: "t1",
@@ -71,31 +71,9 @@ describe("computeBurndownSeries", () => {
       ],
     });
 
-    expect(result.days[0].remainingPoints).toBe(8);
-    expect(result.days[1].remainingPoints).toBe(0);
-    expect(result.days[2].remainingPoints).toBe(8);
-  });
-
-  it("applies point edits to remaining when not done", () => {
-    const result = computeBurndownSeries({
-      sprintId,
-      startDate: start,
-      endDate: end,
-      now: "2026-07-03T12:00:00.000Z",
-      tasks: [{ id: "t1", storyPoints: 13, status: "todo", sprintId }],
-      history: [
-        {
-          taskId: "t1",
-          action: "POINTS_CHANGE",
-          fromValue: 5,
-          toValue: 13,
-          timestamp: "2026-07-02T09:00:00.000Z",
-        },
-      ],
-    });
-
-    expect(result.days[0].remainingPoints).toBe(5);
-    expect(result.days[1].remainingPoints).toBe(13);
+    expect(result.days[0].remainingTasks).toBe(1);
+    expect(result.days[1].remainingTasks).toBe(0);
+    expect(result.days[2].remainingTasks).toBe(1);
   });
 
   it("freezes actual remaining after completedAt (carry-over must not rewrite history)", () => {
@@ -105,8 +83,8 @@ describe("computeBurndownSeries", () => {
       endDate: end,
       now: "2026-07-10T12:00:00.000Z",
       freezeAt: "2026-07-02T18:00:00.000Z",
-      committedBaseline: 10,
-      tasks: [{ id: "t1", storyPoints: 10, status: "todo", sprintId: null }],
+      committedBaseline: 1,
+      tasks: [{ id: "t1", status: "todo", sprintId: null }],
       history: [
         {
           taskId: "t1",
@@ -126,11 +104,11 @@ describe("computeBurndownSeries", () => {
       ],
     });
 
-    expect(result.initialPoints).toBe(10);
-    expect(result.days[0].remainingPoints).toBe(10);
-    expect(result.days[1].remainingPoints).toBe(0);
+    expect(result.initialTasks).toBe(1);
+    expect(result.days[0].remainingTasks).toBe(1);
+    expect(result.days[1].remainingTasks).toBe(0);
     // Jul 3 and Jul 4 are after freeze → null
-    expect(result.days[2].remainingPoints).toBeNull();
-    expect(result.days[3].remainingPoints).toBeNull();
+    expect(result.days[2].remainingTasks).toBeNull();
+    expect(result.days[3].remainingTasks).toBeNull();
   });
 });

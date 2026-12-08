@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kornest — One Workspace for Teams</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-ph{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+
+  <!-- left column -->
+  <div style="position:absolute; left:112px; top:96px; width:720px; height:888px; display:flex; flex-direction:column;">
+
+    <div style="display:flex; align-items:center; gap:18px;">
+      <span class="kn-ico" style="width:34px; height:34px;"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg></span>
+      <span class="kn-eyebrow">Final Year Project</span>
+    </div>
+
+    <h1 style="font-size:144px; font-weight:700; letter-spacing:-.045em; line-height:1; margin:34px 0 0 0; color:var(--c-text);">Kornest</h1>
+
+    <div class="kn-accent-bar" style="margin-top:38px;"></div>
+
+    <p style="font-size:48px; font-weight:600; line-height:1.2; letter-spacing:-.01em; margin:38px 0 0 0; color:var(--c-text);">One workspace for teams</p>
+
+    <p style="font-size:34px; font-weight:400; line-height:1.45; margin:22px 0 0 0; color:var(--c-text-2); max-width:640px;">Tasks, chat, meetings, leave —<br>all in one place.</p>
+
+    <div style="flex:1 1 auto;"></div>
+
+    <div style="border-top:1px solid var(--c-border); padding-top:30px;">
+      <p style="font-size:26px; font-weight:500; letter-spacing:.02em; margin:0; color:var(--c-muted);">Student Name&nbsp;&nbsp;·&nbsp;&nbsp;Course Code&nbsp;&nbsp;·&nbsp;&nbsp;December 2026</p>
+    </div>
+  </div>
+
+  <!-- right: browser framed screenshot placeholder -->
+  <div style="position:absolute; left:940px; top:214px; width:868px; height:672px; background:var(--c-bg-alt); border-radius:20px;"></div>
+
+  <div class="kn-browser" style="position:absolute; left:916px; top:190px; width:868px; height:672px;">
+    <div class="kn-browser-bar">
+      <i></i><i></i><i></i>
+      <span class="kn-browser-url"></span>
+    </div>
+    <div class="kn-shot" style="border:none; border-radius:0; background:var(--c-bg); height:calc(100% - 46px);">
+      <img class="kn-ph" src="../assets/placeholders/shot-01-1.png" alt="App screenshot placeholder" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
+    </div>
+  </div>
+</section>
+</body>
+</html>

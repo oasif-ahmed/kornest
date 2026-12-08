@@ -1,12 +1,12 @@
-/** Sprint velocity / delivery metrics helpers (client + server). */
+/** Sprint delivery metrics helpers (client + server). */
 
 export const DEFAULT_VELOCITY_WINDOW = 6;
 
 export type SprintMetricsSnapshot = {
-  committedPoints?: number;
-  completedPoints?: number;
+  committedTasks?: number;
+  completedTasks?: number;
   carryOverCount?: number;
-  carryOverPoints?: number;
+  carryOverTasks?: number;
   completedAt?: string;
 };
 
@@ -21,15 +21,10 @@ export type SprintForMetrics = {
 export type TaskForMetrics = {
   sprintId?: string | null;
   status: string;
-  storyPoints?: number | null;
 };
 
 function sprintSortTime(sprint: SprintForMetrics): number {
   return new Date(sprint.endDate || sprint.createdAt || 0).getTime();
-}
-
-function pointsOf(task: TaskForMetrics): number {
-  return Number(task.storyPoints) || 0;
 }
 
 /**
@@ -40,79 +35,72 @@ export function buildSprintMetricsSnapshot(
   tasks: TaskForMetrics[],
   options?: { completedAt?: Date | string }
 ): {
-  committedPoints: number;
-  completedPoints: number;
+  committedTasks: number;
+  completedTasks: number;
   carryOverCount: number;
-  carryOverPoints: number;
+  carryOverTasks: number;
   completedAt: string;
 } {
   const completedAt = new Date(options?.completedAt ?? Date.now()).toISOString();
-  let committedPoints = 0;
-  let completedPoints = 0;
+  let committedTasks = 0;
+  let completedTasks = 0;
   let carryOverCount = 0;
-  let carryOverPoints = 0;
 
   for (const task of tasks) {
-    const pts = pointsOf(task);
-    committedPoints += pts;
+    committedTasks += 1;
     if (task.status === "done") {
-      completedPoints += pts;
+      completedTasks += 1;
     } else {
       carryOverCount += 1;
-      carryOverPoints += pts;
     }
   }
 
   return {
-    committedPoints,
-    completedPoints,
+    committedTasks,
+    completedTasks,
     carryOverCount,
-    carryOverPoints,
+    carryOverTasks: carryOverCount,
     completedAt,
   };
 }
 
-/** Points completed in a sprint — prefers frozen snapshot when present. */
-export function sprintCompletedPoints(
+/** Tasks completed in a sprint — prefers frozen snapshot when present. */
+export function sprintCompletedTasks(
   sprint: SprintForMetrics,
   tasks: TaskForMetrics[]
 ): number {
-  if (sprint.metrics?.completedPoints != null) {
-    return sprint.metrics.completedPoints;
+  if (sprint.metrics?.completedTasks != null) {
+    return sprint.metrics.completedTasks;
   }
-  return tasks
-    .filter((t) => t.sprintId === sprint.id && t.status === "done")
-    .reduce((sum, t) => sum + pointsOf(t), 0);
+  return tasks.filter((t) => t.sprintId === sprint.id && t.status === "done").length;
 }
 
-/** Committed / scoped points — prefers snapshot; else sum of tasks still on sprint. */
-export function sprintCommittedPoints(
+/** Committed / scoped tasks — prefers snapshot; else count of tasks still on sprint. */
+export function sprintCommittedTasks(
   sprint: SprintForMetrics,
   tasks: TaskForMetrics[]
 ): number {
-  if (sprint.metrics?.committedPoints != null) {
-    return sprint.metrics.committedPoints;
+  if (sprint.metrics?.committedTasks != null) {
+    return sprint.metrics.committedTasks;
   }
-  return tasks
-    .filter((t) => t.sprintId === sprint.id)
-    .reduce((sum, t) => sum + pointsOf(t), 0);
+  return tasks.filter((t) => t.sprintId === sprint.id).length;
 }
 
 export type VelocityResult = {
-  /** Rounded average points completed per completed sprint; null if no sample. */
+  /** Rounded average tasks completed per completed sprint; null if no sample. */
   velocity: number | null;
   sampleSize: number;
   window: number;
-  perSprint: { sprintId: string; completedPoints: number; usedSnapshot: boolean }[];
-  /** How completedPoints were sourced across the sample. */
+  perSprint: { sprintId: string; completedTasks: number; usedSnapshot: boolean }[];
+  /** How completedTasks were sourced across the sample. */
   source: "snapshot" | "live" | "mixed";
-  /** Sum of completed points across the velocity sample (not org-wide done). */
-  sampleCompletedPoints: number;
+  /** Total completed tasks across the velocity sample (not org-wide done). */
+  sampleCompletedTasks: number;
 };
 
 /**
- * Average per-sprint completed points over the last N COMPLETED sprints.
- * Never divides org-wide lifetime done points by sprint count.
+ * Average per-sprint completed tasks over the last N COMPLETED sprints.
+ * Never divides org-wide lifetime done tasks by sprint count.
  */
 export function computeAverageVelocity(
   sprints: SprintForMetrics[],
@@ -132,23 +120,23 @@ export function computeAverageVelocity(
       window,
       perSprint: [],
       source: "live",
-      sampleCompletedPoints: 0,
+      sampleCompletedTasks: 0,
     };
   }
 
   let snapshotCount = 0;
   const perSprint = completed.map((s) => {
-    const usedSnapshot = s.metrics?.completedPoints != null;
+    const usedSnapshot = s.metrics?.completedTasks != null;
     if (usedSnapshot) snapshotCount++;
     return {
       sprintId: s.id,
-      completedPoints: sprintCompletedPoints(s, tasks),
+      completedTasks: sprintCompletedTasks(s, tasks),
       usedSnapshot,
     };
   });
 
-  const sampleCompletedPoints = perSprint.reduce((acc, p) => acc + p.completedPoints, 0);
-  const velocity = Math.round(sampleCompletedPoints / perSprint.length);
+  const sampleCompletedTasks = perSprint.reduce((acc, p) => acc + p.completedTasks, 0);
+  const velocity = Math.round(sampleCompletedTasks / perSprint.length);
   const source: VelocityResult["source"] =
     snapshotCount === completed.length
       ? "snapshot"
@@ -162,44 +150,44 @@ export function computeAverageVelocity(
     window,
     perSprint,
     source,
-    sampleCompletedPoints,
+    sampleCompletedTasks,
   };
 }
 
-/** Sum of story points committed to a sprint (live task membership). */
-export function sumSprintPlannedPoints(tasks: TaskForMetrics[]): number {
-  return tasks.reduce((sum, t) => sum + pointsOf(t), 0);
+/** Count of tasks committed to a sprint (live task membership). */
+export function sumSprintPlannedTasks(tasks: TaskForMetrics[]): number {
+  return tasks.length;
 }
 
 export type CapacityLoad = {
-  plannedPoints: number;
-  capacityPoints: number | null;
+  plannedTasks: number;
+  capacityTasks: number | null;
   /** True when capacity is set and planned exceeds it. */
   overCapacity: boolean;
   /** 0–100+ percent of capacity used; null if no capacity. */
   loadPercent: number | null;
 };
 
-/** Compare planned points against optional team capacity (AGILE-P1-005). */
+/** Compare planned tasks against optional team capacity (AGILE-P1-005). */
 export function computeCapacityLoad(
-  plannedPoints: number,
-  capacityPoints: number | null | undefined
+  plannedTasks: number,
+  capacityTasks: number | null | undefined
 ): CapacityLoad {
-  const planned = Math.max(0, Number(plannedPoints) || 0);
-  const capacity = capacityPoints == null ? null : Number(capacityPoints);
+  const planned = Math.max(0, Number(plannedTasks) || 0);
+  const capacity = capacityTasks == null ? null : Number(capacityTasks);
 
   if (capacity == null || Number.isNaN(capacity) || capacity <= 0) {
     return {
-      plannedPoints: planned,
-      capacityPoints: null,
+      plannedTasks: planned,
+      capacityTasks: null,
       overCapacity: false,
       loadPercent: null,
     };
   }
 
   return {
-    plannedPoints: planned,
-    capacityPoints: capacity,
+    plannedTasks: planned,
+    capacityTasks: capacity,
     overCapacity: planned > capacity,
     loadPercent: Math.round((planned / capacity) * 100),
   };
@@ -207,12 +195,12 @@ export function computeCapacityLoad(
 
 export type SprintPredictabilityRow = {
   sprintId: string;
-  committedPoints: number;
-  completedPoints: number;
-  /** completedPoints / committedPoints as 0–100; null if no commitment */
+  committedTasks: number;
+  completedTasks: number;
+  /** completedTasks / committedTasks as 0–100; null if no commitment */
   predictabilityPercent: number | null;
-  carryOverPoints: number;
-  /** carryOverPoints / committedPoints as 0–100; null if no commitment */
+  carryOverTasks: number;
+  /** carryOverTasks / committedTasks as 0–100; null if no commitment */
   carryOverRatePercent: number | null;
   usedSnapshot: boolean;
 };
@@ -225,13 +213,13 @@ export type DeliveryPredictabilityResult = {
   sampleSize: number;
   window: number;
   series: SprintPredictabilityRow[];
-  /** True when fewer than 2 completed sprints with usable committed points */
+  /** True when fewer than 2 completed sprints with usable committed tasks */
   empty: boolean;
 };
 
 /**
- * Predictability = completedPoints / committedPoints per completed sprint.
- * Carry-over rate = carryOverPoints / committedPoints (snapshot preferred).
+ * Predictability = completedTasks / committedTasks per completed sprint.
+ * Carry-over rate = carryOverTasks / committedTasks (snapshot preferred).
  * AGILE-P1-011.
  */
 export function computeDeliveryPredictability(
@@ -246,27 +234,27 @@ export function computeDeliveryPredictability(
     .slice(0, window);
 
   const series: SprintPredictabilityRow[] = completed.map((s) => {
-    const committed = sprintCommittedPoints(s, tasks);
-    const completedPts = sprintCompletedPoints(s, tasks);
+    const committed = sprintCommittedTasks(s, tasks);
+    const completedCount = sprintCompletedTasks(s, tasks);
     const carryOver =
-      s.metrics?.carryOverPoints != null
-        ? s.metrics.carryOverPoints
-        : Math.max(0, committed - completedPts);
-    const usedSnapshot = s.metrics?.committedPoints != null;
+      s.metrics?.carryOverTasks != null
+        ? s.metrics.carryOverTasks
+        : Math.max(0, committed - completedCount);
+    const usedSnapshot = s.metrics?.committedTasks != null;
     return {
       sprintId: s.id,
-      committedPoints: committed,
-      completedPoints: completedPts,
+      committedTasks: committed,
+      completedTasks: completedCount,
       predictabilityPercent:
-        committed > 0 ? Math.round((completedPts / committed) * 100) : null,
-      carryOverPoints: carryOver,
+        committed > 0 ? Math.round((completedCount / committed) * 100) : null,
+      carryOverTasks: carryOver,
       carryOverRatePercent:
         committed > 0 ? Math.round((carryOver / committed) * 100) : null,
       usedSnapshot,
     };
   });
 
-  const withCommit = series.filter((r) => r.committedPoints > 0);
+  const withCommit = series.filter((r) => r.committedTasks > 0);
   if (withCommit.length < 2) {
     return {
       avgPredictabilityPercent: null,

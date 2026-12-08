@@ -1,10 +1,10 @@
-/** Monte Carlo throughput forecast from historical sprint velocities (AGILE-P3-004). */
+/** Monte Carlo throughput forecast from historical sprint delivery (AGILE-P3-004). */
 
 export type MonteCarloInput = {
-  /** Completed points per past sprint (oldest → newest or any order). */
-  historicalCompletedPoints: number[];
-  /** Remaining committed / backlog points to forecast. */
-  remainingPoints: number;
+  /** Completed tasks per past sprint (oldest → newest or any order). */
+  historicalCompletedTasks: number[];
+  /** Remaining committed / backlog tasks to forecast. */
+  remainingTasks: number;
   /** Assumed sprint length in calendar days for converting sprints → days. */
   sprintLengthDays?: number;
   trials?: number;
@@ -22,7 +22,7 @@ export type MonteCarloResult = {
   p50Days: number | null;
   p85Days: number | null;
   p95Days: number | null;
-  meanVelocity: number | null;
+  meanThroughput: number | null;
   histogram: { bucket: number; count: number }[];
 };
 
@@ -45,13 +45,13 @@ function percentile(sorted: number[], p: number): number | null {
 
 /**
  * Simulate remaining work by repeatedly sampling historical sprint throughput
- * until cumulative points cover `remainingPoints`.
+ * until cumulative tasks cover `remainingTasks`.
  */
 export function simulateThroughputForecast(input: MonteCarloInput): MonteCarloResult {
-  const samples = (input.historicalCompletedPoints || [])
+  const samples = (input.historicalCompletedTasks || [])
     .map((n) => Number(n))
     .filter((n) => Number.isFinite(n) && n >= 0);
-  const remaining = Math.max(0, Number(input.remainingPoints) || 0);
+  const remaining = Math.max(0, Number(input.remainingTasks) || 0);
   const sprintLengthDays = Math.max(1, Number(input.sprintLengthDays) || 14);
   const trials = Math.min(Math.max(Number(input.trials) || 5000, 100), 20000);
   const rand = mulberry32(input.seed ?? 42);
@@ -67,7 +67,7 @@ export function simulateThroughputForecast(input: MonteCarloInput): MonteCarloRe
       p50Days: remaining <= 0 ? 0 : null,
       p85Days: remaining <= 0 ? 0 : null,
       p95Days: remaining <= 0 ? 0 : null,
-      meanVelocity:
+      meanThroughput:
         samples.length > 0
           ? samples.reduce((a, b) => a + b, 0) / samples.length
           : null,
@@ -75,7 +75,7 @@ export function simulateThroughputForecast(input: MonteCarloInput): MonteCarloRe
     };
   }
 
-  // Avoid infinite loops if all historical velocities are 0
+  // Avoid infinite loops if all historical throughputs are 0
   const positive = samples.filter((s) => s > 0);
   const pool = positive.length > 0 ? positive : [0.01];
 
@@ -105,7 +105,7 @@ export function simulateThroughputForecast(input: MonteCarloInput): MonteCarloRe
     .sort((a, b) => a[0] - b[0])
     .map(([bucket, count]) => ({ bucket, count }));
 
-  const meanVelocity = samples.reduce((a, b) => a + b, 0) / samples.length;
+  const meanThroughput = samples.reduce((a, b) => a + b, 0) / samples.length;
 
   return {
     sampleSize: samples.length,
@@ -117,7 +117,7 @@ export function simulateThroughputForecast(input: MonteCarloInput): MonteCarloRe
     p50Days: p50 == null ? null : p50 * sprintLengthDays,
     p85Days: p85 == null ? null : p85 * sprintLengthDays,
     p95Days: p95 == null ? null : p95 * sprintLengthDays,
-    meanVelocity,
+    meanThroughput,
     histogram,
   };
 }

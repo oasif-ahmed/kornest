@@ -2,10 +2,10 @@ import mongoose from "mongoose";
 
 const sprintMetricsSchema = new mongoose.Schema(
   {
-    committedPoints: { type: Number, default: 0 },
-    completedPoints: { type: Number, default: 0 },
+    committedTasks: { type: Number, default: 0 },
+    completedTasks: { type: Number, default: 0 },
     carryOverCount: { type: Number, default: 0 },
-    carryOverPoints: { type: Number, default: 0 },
+    carryOverTasks: { type: Number, default: 0 },
     completedAt: { type: Date },
   },
   { _id: false }
@@ -27,8 +27,8 @@ const sprintSchema = new mongoose.Schema(
     projectId: { type: mongoose.Schema.Types.ObjectId, ref: "Project", default: null },
     /** Multi-project portfolio link (AGILE-P3-005). Empty = org-wide with projectId. */
     projectIds: [{ type: mongoose.Schema.Types.ObjectId, ref: "Project" }],
-    /** Team capacity in story points for this sprint (AGILE-P1-005). */
-    capacityPoints: { type: Number, default: null },
+    /** Team capacity in tasks for this sprint (AGILE-P1-005). */
+    capacityTasks: { type: Number, default: null },
     /** Frozen when sprint is completed — used for velocity / history (AGILE-P0-004). */
     metrics: { type: sprintMetricsSchema, default: null },
     /** Retro notes captured on complete (AGILE-P2-008). */

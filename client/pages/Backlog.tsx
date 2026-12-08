@@ -350,7 +350,6 @@ export default function Backlog() {
     patch: {
       assignees?: string[];
       priority?: Task["priority"];
-      storyPoints?: number;
       labels?: string[];
     },
     summary: string
@@ -1001,31 +1000,6 @@ export default function Backlog() {
                             onClick={() => runBulkUpdate({ priority: p }, `priority → ${p}`)}
                           >
                             {p}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-9 font-bold"
-                          disabled={isReadOnly || bulkUpdateTasks.isPending}
-                        >
-                          Points
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="border-border/40">
-                        {[0, 1, 2, 3, 5, 8, 13].map((pts) => (
-                          <DropdownMenuItem
-                            key={pts}
-                            onClick={() =>
-                              runBulkUpdate({ storyPoints: pts }, `points → ${pts}`)
-                            }
-                          >
-                            {pts}
                           </DropdownMenuItem>
                         ))}
                       </DropdownMenuContent>

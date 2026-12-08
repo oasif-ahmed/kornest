@@ -69,7 +69,6 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
     priority: "medium" as Task["priority"],
     type: "task" as Task["type"],
     dueDate: "",
-    storyPoints: 0,
     sprintId: "" as string | null | undefined,
     parentId: "" as string | null | undefined,
     projectId: "" as string | null | undefined,
@@ -89,7 +88,6 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
         priority: task.priority,
         type: task.type || "task",
         dueDate: task.dueDate || "",
-        storyPoints: task.storyPoints || 0,
         sprintId: task.sprintId || "",
         parentId: task.parentId || "",
         projectId: task.projectId || "",
@@ -108,7 +106,6 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
         priority: "low" as Task["priority"],
         type: "task" as Task["type"],
         dueDate: "",
-        storyPoints: 0,
         sprintId: activeSprint?.id ?? "backlog",
         parentId: "",
         projectId: defaultProjectId || "",
@@ -127,7 +124,7 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
     const { name, value } = e.target;
     setFormData((prev) => ({ 
       ...prev, 
-      [name]: name === "storyPoints" ? parseInt(value) || 0 : value 
+      [name]: value 
     }));
   };
 
@@ -161,6 +158,25 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.teamId) {
+      toast({
+        title: "Team required",
+        description: "Please select a team for this task.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!formData.assignees || formData.assignees.length === 0) {
+      toast({
+        title: "Assignee required",
+        description: "Please select at least one team member to assign this task.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -425,7 +441,7 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                   <div className="space-y-2">
                     <Label htmlFor="teamId" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                       <Users className="size-3.5 text-muted-foreground" />
-                      Team
+                      Team *
                     </Label>
                     <Select
                       value={formData.teamId || "none"}
@@ -686,21 +702,16 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                 </div>
               </section>
 
-              {/* Estimation */}
-              <section className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Hash className="size-4 text-primary" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    Estimation
-                  </h3>
-                </div>
-                <div
-                  className={cn(
-                    "rounded-lg border border-border/40 bg-muted/20 p-4 max-md:p-3 md:p-5",
-                    task ? "grid grid-cols-1 gap-4 lg:grid-cols-2" : "space-y-4"
-                  )}
-                >
-                  {task && (
+              {/* Planning */}
+              {task && (
+                <section className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Hash className="size-4 text-primary" />
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                      Planning
+                    </h3>
+                  </div>
+                  <div className="rounded-lg border border-border/40 bg-muted/20 p-4 max-md:p-3 md:p-5">
                     <div className="space-y-2">
                       <Label htmlFor="sprintId" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                         <Target className="size-3.5 text-muted-foreground" />
@@ -723,26 +734,9 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                         </SelectContent>
                       </Select>
                     </div>
-                  )}
-
-                  <div className="space-y-2">
-                    <Label htmlFor="storyPoints" className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                      <Hash className="size-3.5 text-muted-foreground" />
-                      Story points
-                    </Label>
-                    <Input
-                      id="storyPoints"
-                      name="storyPoints"
-                      type="number"
-                      min="0"
-                      value={formData.storyPoints}
-                      onChange={handleChange}
-                      placeholder="Estimation"
-                      className="h-11 border-border/60 bg-card/80 focus-visible:ring-primary/30"
-                    />
                   </div>
-                </div>
-              </section>
+                </section>
+              )}
 
               {/* Attachments */}
               <section className="min-w-0 space-y-4">

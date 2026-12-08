@@ -145,7 +145,6 @@ const taskSchema = z.object({
   teamId: z.string().optional().nullable(),
   sprintId: z.string().optional().nullable(),
   parentId: z.string().optional().nullable(),
-  storyPoints: z.number().optional().default(0),
   backlogRank: z.number().optional().default(0),
   sprintRank: z.number().optional().default(0),
   position: z.number().optional().default(0),
@@ -656,19 +655,6 @@ export const updateTask: RequestHandler = async (req, res) => {
       }
     }
 
-    if (data.storyPoints !== undefined && data.storyPoints !== oldTask.storyPoints) {
-      await (TaskHistory as any).create({
-        taskId: req.params.id,
-        organizationId: finalOrgId,
-        sprintId: data.sprintId || oldTask.sprintId,
-        action: "POINTS_CHANGE",
-        fromValue: oldTask.storyPoints,
-        toValue: data.storyPoints,
-        userId,
-        userName,
-      });
-    }
-
     if (data.assignees !== undefined && JSON.stringify(data.assignees) !== JSON.stringify(oldTask.assignees)) {
       await (TaskHistory as any).create({
         taskId: req.params.id,
@@ -830,7 +816,6 @@ const bulkPatchSchema = z.object({
   ids: z.array(taskIdString).min(1).max(200),
   assignees: z.array(objectIdString).optional(),
   priority: z.enum(["low", "medium", "high"]).optional(),
-  storyPoints: z.number().min(0).max(100).optional(),
   labels: z.array(taskIdString).optional(),
 });
 
@@ -851,7 +836,6 @@ export const bulkUpdateTasks: RequestHandler = async (req, res) => {
     const $set: Record<string, unknown> = {};
     if (data.assignees !== undefined) $set.assignees = data.assignees;
     if (data.priority !== undefined) $set.priority = data.priority;
-    if (data.storyPoints !== undefined) $set.storyPoints = data.storyPoints;
     if (data.labels !== undefined) $set.labels = data.labels;
 
     if (Object.keys($set).length === 0) {
@@ -1076,8 +1060,6 @@ export const getActivity: RequestHandler = async (req, res) => {
         let actionStr = h.action.toLowerCase().replace("_", " ");
         if (h.action === "STATUS_CHANGE" && h.fromValue && h.toValue) {
           actionStr = `changed status from ${h.fromValue} to ${h.toValue}`;
-        } else if (h.action === "POINTS_CHANGE" && h.toValue !== undefined) {
-          actionStr = `updated story points to ${h.toValue}`;
         } else if (h.action === "ASSIGNEE_CHANGE") {
           actionStr = h.toValue ? `assigned to ${h.toValue}` : "unassigned";
         } else if (h.action === "SPRINT_CHANGE") {
@@ -1124,8 +1106,6 @@ export const getTaskHistory: RequestHandler = async (req, res) => {
       let actionStr = h.action.toLowerCase().replace("_", " ");
       if (h.action === "STATUS_CHANGE") {
         actionStr = `changed status from ${h.fromValue || "To Do"} to ${h.toValue}`;
-      } else if (h.action === "POINTS_CHANGE") {
-        actionStr = `updated story points from ${h.fromValue ?? 0} to ${h.toValue}`;
       } else if (h.action === "ASSIGNEE_CHANGE") {
         const from = Array.isArray(h.fromValue) ? h.fromValue.length : (h.fromValue ? 1 : 0);
         const to = Array.isArray(h.toValue) ? h.toValue.length : (h.toValue ? 1 : 0);

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture and Tech Stack</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+
+  <div style="position:absolute; left:112px; top:86px; width:1500px; z-index:3;">
+    <p class="kn-eyebrow" style="margin:0 0 20px 0;">13 / How it is built</p>
+    <h2 class="kn-title" style="font-size:64px; width:1520px;">React talks to Express, Express talks to MongoDB</h2>
+  </div>
+
+  <!-- connector arrows -->
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute; left:0; top:0; z-index:2;">
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+      <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,1 L9,5 L0,9" fill="none" stroke="#9AA1AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <line x1="534" y1="505" x2="766" y2="505" stroke="#4F46E5" stroke-width="3" marker-end="url(#a3)" stroke-linecap="round"/>
+    <line x1="1154" y1="505" x2="1386" y2="505" stroke="#4F46E5" stroke-width="3" marker-end="url(#a3)" stroke-linecap="round"/>
+    <line x1="960" y1="688" x2="960" y2="618" stroke="#9AA1AC" stroke-width="3" stroke-dasharray="9 9" marker-end="url(#a4)" stroke-linecap="round"/>
+  </svg>
+
+  <!-- box 1 -->
+  <div style="position:absolute; left:150px; top:400px; width:384px; height:210px; z-index:3; background:var(--c-bg); border:1px solid var(--c-border-strong); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+    <span class="kn-ico" style="width:40px; height:40px;"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20"/><circle cx="6" cy="6.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="6.5" r=".8" fill="currentColor"/></svg></span>
+    <span style="font-size:40px; font-weight:600; color:var(--c-text);">Browser</span>
+    <span style="font-size:26px; color:var(--c-muted);">React SPA</span>
+  </div>
+
+  <!-- box 2 -->
+  <div style="position:absolute; left:770px; top:400px; width:384px; height:210px; z-index:3; background:var(--c-primary); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; box-shadow:0 16px 38px rgba(79,70,229,.2);">
+    <span style="width:40px; height:40px; color:#FFFFFF;"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 12h8M8 15h4"/></svg></span>
+    <span style="font-size:40px; font-weight:600; color:#FFFFFF;">API</span>
+    <span style="font-size:26px; color:rgba(255,255,255,.82);">Node + Express</span>
+  </div>
+
+  <!-- box 3 -->
+  <div style="position:absolute; left:1390px; top:400px; width:384px; height:210px; z-index:3; background:var(--c-bg); border:1px solid var(--c-border-strong); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+    <span class="kn-ico" style="width:40px; height:40px;"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+    <span style="font-size:40px; font-weight:600; color:var(--c-text);">Database</span>
+    <span style="font-size:26px; color:var(--c-muted);">MongoDB</span>
+  </div>
+
+  <!-- socket box -->
+  <div style="position:absolute; left:770px; top:690px; width:384px; height:170px; z-index:3; background:var(--c-primary-soft); border:1px solid var(--c-primary-line); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+    <span style="font-size:36px; font-weight:600; color:var(--c-primary-deep);">Socket.IO</span>
+    <span style="font-size:26px; color:var(--c-text-2);">real-time events</span>
+  </div>
+
+  <!-- real-time label -->
+  <div style="position:absolute; left:1000px; top:630px; width:320px; z-index:4;">
+    <span style="font-size:24px; font-weight:500; color:var(--c-muted);">real-time</span>
+  </div>
+
+  <!-- stack band -->
+  <div style="position:absolute; left:112px; top:916px; width:1696px; z-index:3; border-top:1px solid var(--c-border); padding-top:28px; display:flex; gap:56px;">
+    <div style="width:520px;">
+      <p style="font-size:24px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--c-muted); margin:0 0 8px 0;">Frontend</p>
+      <p style="font-size:28px; color:var(--c-text-2); margin:0;">React, TypeScript, Vite, Tailwind, Radix</p>
+    </div>
+    <div style="width:520px;">
+      <p style="font-size:24px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--c-muted); margin:0 0 8px 0;">Backend</p>
+      <p style="font-size:28px; color:var(--c-text-2); margin:0;">Node.js, Express, MongoDB, Zod</p>
+    </div>
+    <div style="width:520px;">
+      <p style="font-size:24px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--c-muted); margin:0 0 8px 0;">Real-time</p>
+      <p style="font-size:28px; color:var(--c-text-2); margin:0;">Socket.IO</p>
+    </div>
+  </div>
+</section>
+</body>
+</html>

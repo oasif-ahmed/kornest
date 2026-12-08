@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Sprint, useSprints, useTasks } from "@/hooks/useTasks";
+import { useToast } from "@/hooks/use-toast";
 import { Target, Calendar, Flag, Clock, Plus, FileText, Timer, CalendarDays, Briefcase, Gauge } from "lucide-react";
 import {
   Select,
@@ -60,7 +61,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
     startDate: "",
     endDate: "",
     projectId: "" as string,
-    capacityPoints: "" as string,
+    capacityTasks: "" as string,
   });
 
   const { data: sprints } = useSprints();
@@ -82,8 +83,8 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
           startDate: toDateInputValue(sprint.startDate),
           endDate: toDateInputValue(sprint.endDate),
           projectId: sprint.projectId || "",
-          capacityPoints:
-            sprint.capacityPoints != null ? String(sprint.capacityPoints) : "",
+          capacityTasks:
+            sprint.capacityTasks != null ? String(sprint.capacityTasks) : "",
         });
         setDuration("custom");
       } else {
@@ -96,7 +97,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
           startDate: format(start, "yyyy-MM-dd"),
           endDate: format(end, "yyyy-MM-dd"),
           projectId: defaultProjectId || "",
-          capacityPoints: suggestedCapacity != null ? String(suggestedCapacity) : "",
+          capacityTasks: suggestedCapacity != null ? String(suggestedCapacity) : "",
         });
         setDuration(String(durationDays));
       }
@@ -136,10 +137,19 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
     setDuration("custom");
   };
 
+  const { toast } = useToast();
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsedCapacity = formData.capacityPoints.trim()
-      ? Number(formData.capacityPoints)
+    if (!formData.name.trim()) {
+      toast({
+        title: "Sprint name required",
+        description: "Please enter a name for this sprint.",
+        variant: "destructive",
+      });
+      return;
+    }
+    const parsedCapacity = formData.capacityTasks.trim()
+      ? Number(formData.capacityTasks)
       : null;
     onSave({
       name: formData.name,
@@ -147,7 +157,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
       startDate: formData.startDate,
       endDate: formData.endDate,
       projectId: formData.projectId || null,
-      capacityPoints:
+      capacityTasks:
         parsedCapacity != null && !Number.isNaN(parsedCapacity) && parsedCapacity >= 0
           ? parsedCapacity
           : null,
@@ -297,22 +307,22 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                     Optional. Link this sprint to a project for scoped backlog, board, and reports.
                   </p>
                 </div>
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label
-                    htmlFor="capacityPoints"
+                    htmlFor="capacityTasks"
                     className="flex items-center gap-1.5 text-sm font-semibold text-foreground"
                   >
                     <Gauge className="size-3.5 text-muted-foreground" />
-                    Team capacity (points)
+                    Team capacity (tasks)
                   </Label>
                   <Input
-                    id="capacityPoints"
+                    id="capacityTasks"
                     type="number"
                     min={0}
                     step={1}
-                    value={formData.capacityPoints}
+                    value={formData.capacityTasks}
                     onChange={(e) =>
-                      setFormData((prev) => ({ ...prev, capacityPoints: e.target.value }))
+                      setFormData((prev) => ({ ...prev, capacityTasks: e.target.value }))
                     }
                     placeholder={
                       suggestedCapacity != null
@@ -323,9 +333,9 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                   />
                   <p className="text-sm text-muted-foreground">
                     {suggestedCapacity != null
-                      ? `Suggested from recent velocity: ${suggestedCapacity} pts/sprint. Leave blank if you don’t want a capacity check.`
-                      : "Optional team-level point budget. Completing sprints unlocks a velocity-based default."}
-                    {suggestedCapacity != null && formData.capacityPoints !== String(suggestedCapacity) && (
+                      ? `Suggested from recent velocity: ${suggestedCapacity} tasks/sprint. Leave blank if you don’t want a capacity check.`
+                      : "Optional team-level task budget. Completing sprints unlocks a velocity-based default."}
+                    {suggestedCapacity != null && formData.capacityTasks !== String(suggestedCapacity) && (
                       <>
                         {" "}
                         <button
@@ -334,7 +344,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                           onClick={() =>
                             setFormData((prev) => ({
                               ...prev,
-                              capacityPoints: String(suggestedCapacity),
+                              capacityTasks: String(suggestedCapacity),
                             }))
                           }
                         >
@@ -343,7 +353,7 @@ export function SprintForm({ open, onClose, onSave, sprint, defaultProjectId }: 
                       </>
                     )}
                   </p>
-                </div>
+                </div> */}
               </section>
 
               {/* Timeline */}

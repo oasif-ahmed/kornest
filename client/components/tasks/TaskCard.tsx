@@ -56,7 +56,6 @@ export interface Task {
   teamId?: string | null;
   sprintId?: string | null;
   parentId?: string | null;
-  storyPoints?: number;
   backlogRank?: number;
   sprintRank?: number;
   position?: number;
@@ -170,7 +169,6 @@ export function TaskCard({ task, onEdit, onDelete, onClick }: TaskCardProps) {
     task.dueDate ||
     (task.commentsCount !== undefined && task.commentsCount > 0) ||
     (task.attachments && task.attachments.length > 0) ||
-    task.storyPoints !== undefined ||
     project ||
     team ||
     assignedMembers.length > 0;
@@ -412,15 +410,6 @@ export function TaskCard({ task, onEdit, onDelete, onClick }: TaskCardProps) {
                   <span className="inline-flex items-center gap-1 rounded-sm bg-muted/50 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                     <Paperclip size={10} />
                     {task.attachments.length}
-                  </span>
-                )}
-
-                {task.storyPoints !== undefined && (
-                  <span
-                    className="inline-flex min-w-[22px] items-center justify-center rounded-sm border border-border/40 bg-muted/40 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-muted-foreground"
-                    title="Story points"
-                  >
-                    {task.storyPoints}
                   </span>
                 )}
 

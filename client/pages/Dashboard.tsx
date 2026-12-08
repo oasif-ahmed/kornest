@@ -57,7 +57,7 @@ export default function Dashboard() {
   const [burndownData, setBurndownData] = useState<any[]>([]);
   const [burndownMeta, setBurndownMeta] = useState<{
     caption?: string;
-    initialPoints?: number;
+    initialTasks?: number;
     currentRemaining?: number | null;
   }>({});
 
@@ -107,13 +107,13 @@ export default function Dashboard() {
             setBurndownData(
               bData.days.map((d: any) => ({
                 day: format(new Date(d.date), "EEE"),
-                actual: d.remainingPoints,
-                ideal: Math.round(d.idealPoints),
+                actual: d.remainingTasks,
+                ideal: Math.round(d.idealTasks),
               }))
             );
             setBurndownMeta({
               caption: bData.caption,
-              initialPoints: bData.initialPoints,
+              initialTasks: bData.initialTasks,
               currentRemaining: bData.currentRemaining,
             });
           }
@@ -135,8 +135,8 @@ export default function Dashboard() {
     [tasks, activeSprint]
   );
 
-  const storyPointsTotal = useMemo(
-    () => activeSprintTasks.reduce((sum, t) => sum + (t.storyPoints || 0), 0),
+  const activeSprintTasksRemaining = useMemo(
+    () => activeSprintTasks.filter((t) => t.status !== "done").length,
     [activeSprintTasks]
   );
 
@@ -363,8 +363,8 @@ export default function Dashboard() {
                   hint: `${tasks.length - openTasksCount} completed`,
                 },
                 {
-                  label: "Story points",
-                  value: storyPointsTotal,
+                  label: "Sprint tasks",
+                  value: activeSprintTasks.length,
                   icon: Target,
                   accent: "violet",
                   hint: activeSprint?.name || "No active sprint",
@@ -425,19 +425,11 @@ export default function Dashboard() {
                 stats={{
                   completed: `${Math.max(
                     0,
-                    (burndownMeta.initialPoints ?? storyPointsTotal) -
-                      (burndownMeta.currentRemaining ??
-                        activeSprintTasks
-                          .filter((t) => t.status !== "done")
-                          .reduce((s, t) => s + (t.storyPoints || 0), 0))
-                  )} pts`,
-                  remaining: `${
-                    burndownMeta.currentRemaining ??
-                    activeSprintTasks
-                      .filter((t) => t.status !== "done")
-                      .reduce((s, t) => s + (t.storyPoints || 0), 0)
-                  } pts`,
-                  scopeChange: `${burndownMeta.initialPoints ?? storyPointsTotal} pts`,
+                    (burndownMeta.initialTasks ?? activeSprintTasks.length) -
+                      (burndownMeta.currentRemaining ?? activeSprintTasksRemaining)
+                  )} tasks`,
+                  remaining: `${burndownMeta.currentRemaining ?? activeSprintTasksRemaining} tasks`,
+                  scopeChange: `${burndownMeta.initialTasks ?? activeSprintTasks.length} tasks`,
                 }}
               />
             </motion.div>

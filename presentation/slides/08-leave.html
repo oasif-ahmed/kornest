@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave Workflow</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+  <div style="position:absolute; left:112px; top:190px; width:600px; z-index:3;">
+    <p class="kn-eyebrow" style="margin:0 0 24px 0;">08 / Core Feature</p>
+    <h2 class="kn-title" style="width:600px; font-size:64px;">Leave,<br>without the<br>spreadsheet</h2>
+    <div class="kn-accent-bar" style="margin:32px 0 40px 0;"></div>
+    <ul class="kn-list" style="gap:18px;">
+      <li style="font-size:34px;"><span class="kn-dot" style="margin-top:13px;"></span>Apply with type and dates</li>
+      <li style="font-size:34px;"><span class="kn-dot" style="margin-top:13px;"></span>Approve in one click</li>
+      <li style="font-size:34px;"><span class="kn-dot" style="margin-top:13px;"></span>Balance updates itself</li>
+      <li style="font-size:34px;"><span class="kn-dot" style="margin-top:13px;"></span>Short sick leave auto-approves</li>
+    </ul>
+  </div>
+
+  <div style="position:absolute; left:780px; top:180px; width:620px; height:330px; background:var(--c-bg); border:1px solid var(--c-border); border-radius:20px; box-shadow:0 20px 50px rgba(20,22,26,.07); z-index:3; padding:34px 36px; display:flex; flex-direction:column; gap:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <span style="width:52px; height:52px; border-radius:50%; background:var(--c-primary-soft); color:var(--c-primary-deep); font-size:22px; font-weight:600; display:flex; align-items:center; justify-content:center;">RF</span>
+        <div>
+          <div style="font-size:30px; font-weight:600; color:var(--c-text);">Rafi Hasan</div>
+          <div style="font-size:23px; color:var(--c-muted);">Annual leave</div>
+        </div>
+      </div>
+      <span style="background:#FBF6E9; color:#8A6415; border:1px solid #EBDCB4; border-radius:999px; padding:7px 18px; font-size:22px; font-weight:500;">Pending</span>
+    </div>
+    <div style="display:flex; align-items:baseline; gap:14px;">
+      <span style="font-size:40px; font-weight:600; color:var(--c-text);">18 – 20 Dec</span>
+      <span style="font-size:25px; color:var(--c-muted);">3 working days</span>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:auto;">
+      <div style="flex:1; height:60px; border-radius:12px; background:var(--c-primary); color:#FFFFFF; font-size:26px; font-weight:600; display:flex; align-items:center; justify-content:center;">Approve</div>
+      <div style="flex:1; height:60px; border-radius:12px; background:var(--c-bg); border:1px solid var(--c-border-strong); color:var(--c-text-2); font-size:26px; font-weight:500; display:flex; align-items:center; justify-content:center;">Reject</div>
+    </div>
+  </div>
+
+  <div style="position:absolute; left:1440px; top:180px; width:340px; height:330px; background:var(--c-bg-alt); border-radius:20px; z-index:3; padding:34px 34px; display:flex; flex-direction:column;">
+    <p style="font-size:22px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--c-muted); margin:0;">Balance</p>
+    <div style="display:flex; align-items:baseline; gap:10px; margin-top:14px;">
+      <span style="font-size:76px; font-weight:700; line-height:1; color:var(--c-primary);">8</span>
+      <span style="font-size:26px; color:var(--c-text-2);">days left</span>
+    </div>
+    <p style="font-size:24px; color:var(--c-muted); margin:16px 0 0 0; line-height:1.2;">10 entitled · 2 used</p>
+    <div style="height:12px; border-radius:6px; background:#FFFFFF; overflow:hidden; margin-top:auto;"><div style="width:20%; height:100%; background:var(--c-primary);"></div></div>
+  </div>
+
+  <div style="position:absolute; left:780px; top:574px; width:1000px; z-index:3;">
+    <p style="font-size:23px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--c-muted); margin:0 0 16px 0;">Leave types</p>
+    <div style="display:flex; gap:20px;">
+      <div style="width:235px; height:118px; border-radius:16px; background:var(--c-bg); border:1px solid var(--c-border); padding:20px 24px;">
+        <div style="font-size:24px; color:var(--c-text-2);">Annual</div>
+        <div style="font-size:38px; font-weight:700; color:var(--c-text); margin-top:4px; line-height:1.1;">10 <span style="font-size:21px; font-weight:400; color:var(--c-muted);">days</span></div>
+      </div>
+      <div style="width:235px; height:118px; border-radius:16px; background:var(--c-bg); border:1px solid var(--c-border); padding:20px 24px;">
+        <div style="font-size:24px; color:var(--c-text-2);">Sick</div>
+        <div style="font-size:38px; font-weight:700; color:var(--c-text); margin-top:4px; line-height:1.1;">10 <span style="font-size:21px; font-weight:400; color:var(--c-muted);">days</span></div>
+      </div>
+      <div style="width:235px; height:118px; border-radius:16px; background:var(--c-bg); border:1px solid var(--c-border); padding:20px 24px;">
+        <div style="font-size:24px; color:var(--c-text-2);">Casual</div>
+        <div style="font-size:38px; font-weight:700; color:var(--c-text); margin-top:4px; line-height:1.1;">5 <span style="font-size:21px; font-weight:400; color:var(--c-muted);">days</span></div>
+      </div>
+      <div style="width:235px; height:118px; border-radius:16px; background:var(--c-bg); border:1px solid var(--c-border); padding:20px 24px;">
+        <div style="font-size:24px; color:var(--c-text-2);">Parental</div>
+        <div style="font-size:38px; font-weight:700; color:var(--c-text); margin-top:4px; line-height:1.1;">90 <span style="font-size:21px; font-weight:400; color:var(--c-muted);">days</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="kn-cap" style="position:absolute; left:780px; top:800px; width:1000px; z-index:3;">One request, one approval, and a balance that stays correct.</p>
+</section>
+</body>
+</html>

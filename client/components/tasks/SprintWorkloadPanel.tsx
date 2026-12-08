@@ -21,7 +21,7 @@ export function SprintWorkloadPanel({ tasks }: { tasks: Task[] }) {
     );
   }
 
-  const maxPts = Math.max(...rows.map((r) => r.points), 1);
+  const maxTasks = Math.max(...rows.map((r) => r.taskCount), 1);
 
   return (
     <div className="ui-panel">
@@ -57,17 +57,17 @@ export function SprintWorkloadPanel({ tasks }: { tasks: Task[] }) {
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-sm font-semibold text-foreground">{name}</p>
                   <p className="shrink-0 text-sm font-bold tabular-nums text-foreground">
-                    {row.points} pts · {row.taskCount}
+                    {row.taskCount} {row.taskCount === 1 ? "task" : "tasks"}
                   </p>
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
                   <div
                     className="h-full rounded-full bg-primary"
-                    style={{ width: `${Math.min(100, (row.points / maxPts) * 100)}%` }}
+                    style={{ width: `${Math.min(100, (row.taskCount / maxTasks) * 100)}%` }}
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  {row.donePoints} pts done
+                  {row.doneCount} done
                 </p>
               </div>
             </div>

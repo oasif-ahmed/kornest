@@ -1,4 +1,4 @@
-/** Sprint burndown series — event replay with reopen / points / scope (AGILE-P1-006). */
+/** Sprint burndown series — event replay with reopen / task counts / scope (AGILE-P1-006). */
 
 export type BurndownHistoryEvent = {
   taskId: string;
@@ -10,20 +10,19 @@ export type BurndownHistoryEvent = {
 
 export type BurndownTaskSeed = {
   id: string;
-  storyPoints?: number | null;
   status: string;
   sprintId?: string | null;
 };
 
 export type BurndownDay = {
   date: string; // ISO date (UTC noon-normalized day key YYYY-MM-DD)
-  remainingPoints: number | null;
-  idealPoints: number;
+  remainingTasks: number | null;
+  idealTasks: number;
 };
 
 export type BurndownResult = {
   days: BurndownDay[];
-  initialPoints: number;
+  initialTasks: number;
   /** Remaining as of last plotted actual day. */
   currentRemaining: number | null;
   limitations: string[];
@@ -31,7 +30,6 @@ export type BurndownResult = {
 };
 
 type TaskState = {
-  points: number;
   status: string;
   onSprint: boolean;
 };
@@ -53,25 +51,20 @@ function sameId(a: unknown, b: string): boolean {
 }
 
 function remainingOf(state: Map<string, TaskState>): number {
-  let sum = 0;
+  let count = 0;
   for (const t of state.values()) {
-    if (t.onSprint && t.status !== "done") sum += t.points;
+    if (t.onSprint && t.status !== "done") count += 1;
   }
-  return Math.max(0, sum);
+  return Math.max(0, count);
 }
 
 function applyForward(state: Map<string, TaskState>, event: BurndownHistoryEvent, sprintId: string) {
   const id = String(event.taskId);
-  const cur = state.get(id) || { points: 0, status: "todo", onSprint: false };
+  const cur = state.get(id) || { status: "todo", onSprint: false };
 
   switch (event.action) {
     case "STATUS_CHANGE": {
       cur.status = String(event.toValue ?? cur.status);
-      break;
-    }
-    case "POINTS_CHANGE": {
-      const next = Number(event.toValue);
-      cur.points = Number.isFinite(next) ? next : cur.points;
       break;
     }
     case "SPRINT_CHANGE": {
@@ -80,9 +73,8 @@ function applyForward(state: Map<string, TaskState>, event: BurndownHistoryEvent
       break;
     }
     case "CREATED": {
-      const payload = event.toValue as { sprintId?: string; storyPoints?: number; status?: string } | null;
+      const payload = event.toValue as { sprintId?: string; status?: string } | null;
       if (payload && typeof payload === "object") {
-        if (payload.storyPoints != null) cur.points = Number(payload.storyPoints) || 0;
         if (payload.status) cur.status = String(payload.status);
         if (payload.sprintId != null) cur.onSprint = String(payload.sprintId) === sprintId;
       }
@@ -97,16 +89,11 @@ function applyForward(state: Map<string, TaskState>, event: BurndownHistoryEvent
 
 function applyUndo(state: Map<string, TaskState>, event: BurndownHistoryEvent, sprintId: string) {
   const id = String(event.taskId);
-  const cur = state.get(id) || { points: 0, status: "todo", onSprint: false };
+  const cur = state.get(id) || { status: "todo", onSprint: false };
 
   switch (event.action) {
     case "STATUS_CHANGE": {
       cur.status = String(event.fromValue ?? cur.status);
-      break;
-    }
-    case "POINTS_CHANGE": {
-      const prev = Number(event.fromValue);
-      cur.points = Number.isFinite(prev) ? prev : cur.points;
       break;
     }
     case "SPRINT_CHANGE": {
@@ -149,7 +136,7 @@ export function computeBurndownSeries(options: {
   now?: Date | string;
   /** When set (completed sprint), stop plotting actual after this instant. */
   freezeAt?: Date | string | null;
-  /** Preferred ideal baseline (sprint metrics snapshot). */
+  /** Preferred ideal baseline (sprint metrics snapshot, task count). */
   committedBaseline?: number | null;
   tasks: BurndownTaskSeed[];
   history: BurndownHistoryEvent[];
@@ -161,8 +148,8 @@ export function computeBurndownSeries(options: {
   const freezeAt = options.freezeAt ? parseTs(options.freezeAt) : null;
 
   const limitations: string[] = [
-    "Ideal line uses committed baseline at chart build (snapshot when sprint completed; otherwise current sprint scope).",
-    "Tasks with no history are assumed present from sprint start with their current points/status.",
+    "Ideal line uses committed task baseline at chart build (snapshot when sprint completed; otherwise current sprint scope).",
+    "Tasks with no history are assumed present from sprint start with their current status.",
     "Scope added/removed mid-sprint is reflected when SPRINT_CHANGE history exists.",
   ];
 
@@ -170,7 +157,7 @@ export function computeBurndownSeries(options: {
   if (dayDates.length === 0) {
     return {
       days: [],
-      initialPoints: 0,
+      initialTasks: 0,
       currentRemaining: null,
       limitations,
       caption: "Set sprint start and end dates to see burndown.",
@@ -186,14 +173,13 @@ export function computeBurndownSeries(options: {
   const state = new Map<string, TaskState>();
   for (const t of options.tasks) {
     state.set(String(t.id), {
-      points: Number(t.storyPoints) || 0,
       status: t.status || "todo",
       onSprint: sameId(t.sprintId, sprintId),
     });
   }
   for (const h of history) {
     if (!state.has(h.taskId)) {
-      state.set(h.taskId, { points: 0, status: "todo", onSprint: false });
+      state.set(h.taskId, { status: "todo", onSprint: false });
     }
   }
 
@@ -206,13 +192,13 @@ export function computeBurndownSeries(options: {
   }
 
   const reconstructedStartRemaining = remainingOf(state);
-  const initialPoints =
+  const initialTasks =
     options.committedBaseline != null && Number.isFinite(Number(options.committedBaseline))
       ? Math.max(0, Number(options.committedBaseline))
       : reconstructedStartRemaining;
 
   if (options.committedBaseline != null) {
-    limitations.push("Ideal baseline uses the sprint completion snapshot (committed points).");
+    limitations.push("Ideal baseline uses the sprint completion snapshot (committed tasks).");
   }
 
   const totalSteps = Math.max(dayDates.length - 1, 1);
@@ -231,35 +217,35 @@ export function computeBurndownSeries(options: {
     const key = dayKey(d);
     const dayStart = startOfUtcDay(d);
 
-    const idealPoints = Math.max(0, initialPoints - (initialPoints / totalSteps) * index);
+    const idealTasks = Math.max(0, initialTasks - (initialTasks / totalSteps) * index);
 
     for (const ev of eventsByDay.get(key) || []) {
       const ts = parseTs(ev.timestamp);
       if (ts <= lastActualCutoff) applyForward(state, ev, sprintId);
     }
 
-    let remainingPoints: number | null = remainingOf(state);
+    let remainingTasks: number | null = remainingOf(state);
     if (dayStart.getTime() > lastActualCutoff.getTime()) {
-      remainingPoints = null;
+      remainingTasks = null;
     } else {
-      currentRemaining = remainingPoints;
+      currentRemaining = remainingTasks;
     }
 
     return {
       date: d.toISOString(),
-      remainingPoints,
-      idealPoints: Math.round(idealPoints * 100) / 100,
+      remainingTasks,
+      idealTasks: Math.round(idealTasks * 100) / 100,
     };
   });
 
   const caption =
     freezeAt != null
       ? "Actual remaining is frozen at sprint completion. Ideal uses committed snapshot."
-      : "Actual remaining includes reopen and point edits from task history. Ideal declines from committed scope to zero.";
+      : "Actual remaining includes reopened work from task history. Ideal declines from committed scope to zero.";
 
   return {
     days,
-    initialPoints,
+    initialTasks,
     currentRemaining,
     limitations,
     caption,

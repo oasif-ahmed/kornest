@@ -53,7 +53,6 @@ const taskSchema = new mongoose.Schema(
     teamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team" },
     sprintId: { type: mongoose.Schema.Types.ObjectId, ref: "Sprint" },
     parentId: { type: mongoose.Schema.Types.ObjectId, ref: "Task" },
-    storyPoints: { type: Number, default: 0 },
     backlogRank: { type: Number, default: 0 },
     sprintRank: { type: Number, default: 0 },
     position: { type: Number, default: 0 },

@@ -1201,12 +1201,6 @@ export function TaskDetailDialog({ open, task, onClose, onSave, onDelete }: Task
                       </DetailField>
                     )}
 
-                    {task.storyPoints !== undefined && (
-                      <DetailField label="Story points">
-                        <span className="text-sm font-semibold tabular-nums">{task.storyPoints}</span>
-                      </DetailField>
-                    )}
-
                     {customFieldDefs.map((field) => {
                       const value = task.customFields?.[field.key];
                       if (value == null || value === "") return null;

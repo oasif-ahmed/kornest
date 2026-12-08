@@ -47,8 +47,8 @@ import { MetricsMobilePills } from "@/components/dashboard/MetricsMobilePills";
 import {
   computeAverageVelocity,
   computeDeliveryPredictability,
-  sprintCommittedPoints,
-  sprintCompletedPoints,
+  sprintCommittedTasks,
+  sprintCompletedTasks,
 } from "@shared/sprintMetrics";
 import { useProjects } from "@/hooks/useProjects";
 import { sprintMatchesProjectFilter } from "@shared/sprintProject";
@@ -56,7 +56,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { MonteCarloResult } from "@shared/monteCarlo";
 
 type ForecastResponse = MonteCarloResult & {
-  remainingPoints: number;
+  remainingTasks: number;
   velocitySamples: number[];
 };
 
@@ -209,7 +209,7 @@ export default function Reports() {
       velocitySampleSize: velocityResult.sampleSize,
       velocityWindow: velocityResult.window,
       velocitySource: velocityResult.source,
-      sampleCompletedPoints: velocityResult.sampleCompletedPoints,
+      sampleCompletedTasks: velocityResult.sampleCompletedTasks,
       predictability,
     };
   }, [scopedTasks, scopedSprints]);
@@ -235,8 +235,8 @@ export default function Reports() {
         hint: "Historical delivery cycles",
       },
       {
-        label: "Sample completed pts",
-        value: stats?.sampleCompletedPoints ?? 0,
+        label: "Sample completed tasks",
+        value: stats?.sampleCompletedTasks ?? 0,
         icon: Target,
         accent: "primary",
         hint:
@@ -246,7 +246,7 @@ export default function Reports() {
       },
       {
         label: "Avg velocity",
-        value: stats?.velocity == null ? "—" : `${stats.velocity} pts`,
+        value: stats?.velocity == null ? "—" : `${stats.velocity} tasks`,
         icon: TrendingUp,
         accent: "violet",
         hint: velocityHint,
@@ -260,7 +260,7 @@ export default function Reports() {
         icon: Target,
         accent: "emerald",
         hint: stats?.predictability?.empty
-          ? "Need ≥2 completed sprints with committed points"
+          ? "Need ≥2 completed sprints with committed tasks"
           : `Done ÷ committed · last ${stats?.predictability?.sampleSize ?? 0} sprints`,
       },
       {
@@ -273,7 +273,7 @@ export default function Reports() {
         accent: "amber",
         hint: stats?.predictability?.empty
           ? "Need ≥2 completed sprints with snapshots"
-          : `Incomplete pts ÷ committed · last ${stats?.predictability?.sampleSize ?? 0}`,
+          : `Incomplete tasks ÷ committed · last ${stats?.predictability?.sampleSize ?? 0}`,
       },
       {
         label: "Median cycle",
@@ -347,7 +347,7 @@ export default function Reports() {
                   Sprint Reports
                 </h1>
                 <p className="mt-1.5 text-sm font-medium text-muted-foreground sm:text-base">
-                  Velocity is the average of points completed in each finished sprint — not all-time done points.
+                  Velocity is the average of tasks completed in each finished sprint — not all-time done tasks.
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2 lg:mt-5">
@@ -359,9 +359,9 @@ export default function Reports() {
                   <span className="inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/30 px-3 py-2 text-sm font-semibold text-muted-foreground">
                     <Target className="size-3.5 text-primary" />
                     <span className="tabular-nums text-foreground">
-                      {stats?.sampleCompletedPoints ?? 0}
+                      {stats?.sampleCompletedTasks ?? 0}
                     </span>
-                    pts in velocity sample
+                    tasks in velocity sample
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-sm font-semibold text-violet-600">
                     <TrendingUp className="size-3.5" />
@@ -446,7 +446,7 @@ export default function Reports() {
                   Delivery forecast
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {forecast.remainingPoints} remaining pts · n={forecast.sampleSize} completed
+                  {forecast.remainingTasks} remaining tasks · n={forecast.sampleSize} completed
                   sprints · {forecast.sprintLengthDays}d sprint length
                 </p>
               </div>
@@ -477,7 +477,7 @@ export default function Reports() {
             </motion.div>
           )}
 
-          {escapedDefects && (
+          {/* {escapedDefects && (
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -538,7 +538,7 @@ export default function Reports() {
               <h2 className="mb-3 text-xl font-extrabold text-foreground">{activeSprint.name}</h2>
               <SprintBurnupChart sprintId={activeSprint.id} />
             </motion.div>
-          )}
+          )} */}
 
           {!stats?.predictability?.empty && (stats?.predictability?.series.length ?? 0) > 0 && (
             <motion.div
@@ -567,7 +567,7 @@ export default function Reports() {
                           {sprint?.name || row.sprintId.slice(-6)}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {row.completedPoints}/{row.committedPoints} pts done
+                          {row.completedTasks}/{row.committedTasks} tasks done
                           {row.usedSnapshot ? " · snapshot" : " · live"}
                         </p>
                       </div>
@@ -616,11 +616,11 @@ export default function Reports() {
               ) : (
                 sortedSprints.map((sprint) => {
                   const sprintTasks = scopedTasks.filter((t) => t.sprintId === sprint.id);
-                  const sprintPoints = sprintCommittedPoints(sprint, scopedTasks);
-                  const sprintCompletedPts = sprintCompletedPoints(sprint, scopedTasks);
+                  const sprintCommitted = sprintCommittedTasks(sprint, scopedTasks);
+                  const sprintCompleted = sprintCompletedTasks(sprint, scopedTasks);
                   const completionPercentage =
-                    sprintPoints > 0 ? Math.round((sprintCompletedPts / sprintPoints) * 100) : 0;
-                  const usedSnapshot = sprint.metrics?.completedPoints != null;
+                    sprintCommitted > 0 ? Math.round((sprintCompleted / sprintCommitted) * 100) : 0;
+                  const usedSnapshot = sprint.metrics?.completedTasks != null;
 
                   return (
                     <AccordionItem
@@ -685,7 +685,7 @@ export default function Reports() {
                                 <span className="flex items-center gap-1.5">
                                   <Users size={14} className="shrink-0" />
                                   {usedSnapshot
-                                    ? `${sprint.metrics?.carryOverCount ?? 0} carried · ${sprintCompletedPts} pts done`
+                                    ? `${sprint.metrics?.carryOverCount ?? 0} carried · ${sprintCompleted} tasks done`
                                     : `${sprintTasks.length} Issues`}
                                 </span>
                               </div>
@@ -709,8 +709,8 @@ export default function Reports() {
                               />
                             </div>
                             <p className="text-xs font-extrabold tabular-nums text-foreground">
-                              {sprintCompletedPts} / {sprintPoints}{" "}
-                              <span className="font-medium text-muted-foreground">pts</span>
+                              {sprintCompleted} / {sprintCommitted}{" "}
+                              <span className="font-medium text-muted-foreground">tasks</span>
                             </p>
                           </div>
 
@@ -735,8 +735,8 @@ export default function Reports() {
                             <div className="min-w-[88px] text-right">
                               <div className="mb-1 text-sm font-semibold text-muted-foreground">Score</div>
                               <div className="text-sm font-extrabold tabular-nums text-foreground">
-                                {sprintCompletedPts} / {sprintPoints}{" "}
-                                <span className="text-sm font-medium text-muted-foreground">pts</span>
+                                {sprintCompleted} / {sprintCommitted}{" "}
+                                <span className="text-sm font-medium text-muted-foreground">tasks</span>
                               </div>
                             </div>
                             <ChevronRight className="size-5 text-muted-foreground/40 transition-transform group-data-[state=open]:rotate-90" />
@@ -749,9 +749,9 @@ export default function Reports() {
                             <div className="rounded-lg border border-dashed border-border/50 bg-muted/20 py-12 text-center">
                               <p className="text-sm font-medium italic text-muted-foreground">
                                 {usedSnapshot
-                                  ? `Snapshot: ${sprintCompletedPts}/${sprintPoints} pts completed` +
+                                  ? `Snapshot: ${sprintCompleted}/${sprintCommitted} tasks completed` +
                                     (sprint.metrics?.carryOverCount
-                                      ? ` · ${sprint.metrics.carryOverCount} task(s) / ${sprint.metrics.carryOverPoints ?? 0} pts carried over.`
+                                      ? ` · ${sprint.metrics.carryOverCount} task(s) carried over.`
                                       : " (tasks may have moved after complete).")
                                   : "No tasks recorded for this sprint."}
                               </p>

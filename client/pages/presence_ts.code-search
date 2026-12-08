@@ -1,0 +1,17 @@
+# Query: presence.ts
+# ContextLines: 1
+
+3 results - 1 file
+
+docs/CHAT_QA_AUDIT_AND_TASKS.md:
+   116  | Real-time | `server/signaling.ts` | Shared with meetings/video |
+   117: | Presence | `server/services/presenjce.ts` | In-memory, multi-tab |
+   118  | Push | `server/services/socketEmitter.ts` | `emitToUser` for unread/DM preview |
+
+   319  
+   320: **Files:** `server/signaling.ts`, `server/services/presence.ts`
+   321  
+
+  1053  | `server/signaling.ts` | Socket relay |
+  1054: | `server/services/presence.ts` | Online/offline |
+  1055  | `server/services/socketEmitter.ts` | Push to user sockets |

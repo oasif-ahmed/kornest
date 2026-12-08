@@ -25,7 +25,7 @@ const sprintSchema = z.object({
   status: z.enum(["PLANNED", "ACTIVE", "COMPLETED"]).default("PLANNED"),
   projectId: z.string().nullable().optional(),
   projectIds: z.array(z.string()).optional(),
-  capacityPoints: z.number().nonnegative().nullable().optional(),
+  capacityTasks: z.number().nonnegative().nullable().optional(),
 });
 
 async function validateProjectIdsList(
@@ -44,10 +44,10 @@ async function validateProjectIdsList(
 function formatSprint(sprint: any) {
   const metrics = sprint.metrics
     ? {
-        committedPoints: sprint.metrics.committedPoints ?? 0,
-        completedPoints: sprint.metrics.completedPoints ?? 0,
+        committedTasks: sprint.metrics.committedTasks ?? 0,
+        completedTasks: sprint.metrics.completedTasks ?? 0,
         carryOverCount: sprint.metrics.carryOverCount ?? 0,
-        carryOverPoints: sprint.metrics.carryOverPoints ?? 0,
+        carryOverTasks: sprint.metrics.carryOverTasks ?? 0,
         completedAt: sprint.metrics.completedAt
           ? new Date(sprint.metrics.completedAt).toISOString()
           : undefined,
@@ -67,10 +67,10 @@ function formatSprint(sprint: any) {
     id: sprint._id.toString(),
     projectId: projectIds[0] || projectId,
     projectIds,
-    capacityPoints:
-      sprint.capacityPoints == null || Number.isNaN(Number(sprint.capacityPoints))
+    capacityTasks:
+      sprint.capacityTasks == null || Number.isNaN(Number(sprint.capacityTasks))
         ? null
-        : Number(sprint.capacityPoints),
+        : Number(sprint.capacityTasks),
     metrics,
   };
 }
@@ -206,7 +206,7 @@ export const createSprint: RequestHandler = async (req, res) => {
         ? new mongoose.Types.ObjectId(projectCheck.projectId)
         : projectIds[0] || null,
       projectIds,
-      capacityPoints: data.capacityPoints ?? null,
+      capacityTasks: data.capacityTasks ?? null,
       organizationId,
     });
     broadcastSprintUpdated(organizationId);
@@ -246,8 +246,8 @@ export const updateSprint: RequestHandler = async (req, res) => {
         $set.projectId = multi.ids[0] || null;
       }
     }
-    if (data.capacityPoints !== undefined) {
-      $set.capacityPoints = data.capacityPoints;
+    if (data.capacityTasks !== undefined) {
+      $set.capacityTasks = data.capacityTasks;
     }
 
     const updated = await (Sprint as any)
@@ -379,7 +379,7 @@ export const completeSprint: RequestHandler = async (req, res) => {
     // Snapshot metrics BEFORE moving incomplete tasks off the sprint.
     const sprintTasks = await (Task as any)
       .find({ sprintId: req.params.id, organizationId })
-      .select("status storyPoints")
+      .select("status")
       .lean();
 
     const completedAt = new Date();
@@ -401,10 +401,10 @@ export const completeSprint: RequestHandler = async (req, res) => {
     sprint.status = "COMPLETED";
     sprint.endDate = completedAt;
     sprint.metrics = {
-      committedPoints: metrics.committedPoints,
-      completedPoints: metrics.completedPoints,
+      committedTasks: metrics.committedTasks,
+      completedTasks: metrics.completedTasks,
       carryOverCount: metrics.carryOverCount,
-      carryOverPoints: metrics.carryOverPoints,
+      carryOverTasks: metrics.carryOverTasks,
       completedAt,
     };
     if (typeof retrospective === "string") {
@@ -419,7 +419,7 @@ export const completeSprint: RequestHandler = async (req, res) => {
       sprintId: req.params.id,
       name: sprint.name,
       resolution: finalResolution,
-      completedPoints: metrics.completedPoints,
+      completedTasks: metrics.completedTasks,
       carryOverCount: metrics.carryOverCount,
     });
     res.json({
@@ -445,7 +445,7 @@ export const getBurndown: RequestHandler = async (req, res) => {
     if (!sprint.startDate || !sprint.endDate) {
       return res.json({
         days: [],
-        initialPoints: 0,
+        initialTasks: 0,
         currentRemaining: null,
         caption: "Set sprint start and end dates to see burndown.",
         limitations: [],
@@ -475,7 +475,7 @@ export const getBurndown: RequestHandler = async (req, res) => {
 
     const tasksOnSprint = await (Task as any)
       .find({ sprintId, organizationId: ctx.org._id })
-      .select("_id storyPoints status sprintId")
+      .select("_id status sprintId")
       .lean();
 
     const orphanIds = historyTaskIds.filter(
@@ -486,13 +486,12 @@ export const getBurndown: RequestHandler = async (req, res) => {
       orphanIds.length > 0
         ? await (Task as any)
             .find({ _id: { $in: orphanIds }, organizationId: ctx.org._id })
-            .select("_id storyPoints status sprintId")
+            .select("_id status sprintId")
             .lean()
         : [];
 
     const taskSeeds = [...tasksOnSprint, ...orphanTasks].map((t: any) => ({
       id: t._id.toString(),
-      storyPoints: t.storyPoints,
       status: t.status,
       sprintId: t.sprintId ? t.sprintId.toString() : null,
     }));
@@ -503,7 +502,7 @@ export const getBurndown: RequestHandler = async (req, res) => {
         : null;
 
     const committedBaseline =
-      sprint.metrics?.committedPoints != null ? Number(sprint.metrics.committedPoints) : null;
+      sprint.metrics?.committedTasks != null ? Number(sprint.metrics.committedTasks) : null;
 
     const series = computeBurndownSeries({
       sprintId,
@@ -568,7 +567,7 @@ export const getBurnup: RequestHandler = async (req, res) => {
 
     const tasksOnSprint = await (Task as any)
       .find({ sprintId, organizationId: ctx.org._id })
-      .select("_id storyPoints status sprintId")
+      .select("_id status sprintId")
       .lean();
 
     const orphanIds = historyTaskIds.filter(
@@ -578,13 +577,12 @@ export const getBurnup: RequestHandler = async (req, res) => {
       orphanIds.length > 0
         ? await (Task as any)
             .find({ _id: { $in: orphanIds }, organizationId: ctx.org._id })
-            .select("_id storyPoints status sprintId")
+            .select("_id status sprintId")
             .lean()
         : [];
 
     const taskSeeds = [...tasksOnSprint, ...orphanTasks].map((t: any) => ({
       id: t._id.toString(),
-      storyPoints: t.storyPoints,
       status: t.status,
       sprintId: t.sprintId ? t.sprintId.toString() : null,
     }));
@@ -594,7 +592,7 @@ export const getBurnup: RequestHandler = async (req, res) => {
         ? sprint.metrics?.completedAt || sprint.endDate
         : null;
     const committedBaseline =
-      sprint.metrics?.committedPoints != null ? Number(sprint.metrics.committedPoints) : null;
+      sprint.metrics?.committedTasks != null ? Number(sprint.metrics.committedTasks) : null;
 
     const series = computeBurndownSeries({
       sprintId,
@@ -613,11 +611,11 @@ export const getBurnup: RequestHandler = async (req, res) => {
     });
 
     const days = (series.days || []).map((d: any) => {
-      const remaining = Number(d.remainingPoints ?? 0);
-      const idealRemaining = Number(d.idealPoints ?? 0);
-      const scope = Number(series.initialPoints ?? remaining);
+      const remaining = Number(d.remainingTasks ?? 0);
+      const idealRemaining = Number(d.idealTasks ?? 0);
+      const scope = Number(series.initialTasks ?? remaining);
       const completed =
-        d.remainingPoints == null ? null : Math.max(0, scope - remaining);
+        d.remainingTasks == null ? null : Math.max(0, scope - remaining);
       return {
         date: d.date,
         scopeTotal: scope,
@@ -628,8 +626,8 @@ export const getBurnup: RequestHandler = async (req, res) => {
 
     res.json({
       days,
-      caption: "Burnup: completed points vs sprint scope over time.",
-      initialPoints: series.initialPoints,
+      caption: "Burnup: completed tasks vs sprint scope over time.",
+      initialTasks: series.initialTasks,
     });
   } catch (error) {
     console.error("[sprints] burnup failed:", error);

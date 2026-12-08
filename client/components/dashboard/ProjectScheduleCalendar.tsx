@@ -735,14 +735,6 @@ export default function ProjectScheduleCalendar({ meetings, tasks, sprints }: Pr
                           {activeModalEvent.raw.status.replace("-", " ")}
                         </span>
                       </div>
-                      {activeModalEvent.raw.storyPoints && (
-                        <div className="flex justify-between border-b border-border/40 py-1">
-                          <span className="font-bold text-muted-foreground">Story Points</span>
-                          <span className="font-extrabold text-foreground">
-                            {activeModalEvent.raw.storyPoints} pts
-                          </span>
-                        </div>
-                      )}
                       {activeModalEvent.raw.description && (
                         <div className="py-1">
                           <span className="mb-1 block font-bold text-muted-foreground">Task Scope</span>

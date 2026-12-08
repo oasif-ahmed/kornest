@@ -202,12 +202,6 @@ export function BacklogTaskItem({
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 max-lg:w-full max-lg:pl-10 sm:gap-3 lg:w-auto lg:pl-0">
           <Flag size={14} className={priorityConfig[task.priority]?.color || priorityConfig.medium.color} />
 
-          {task.storyPoints !== undefined && (
-            <div className="flex size-7 items-center justify-center rounded-lg border border-border/40 bg-muted/50 text-sm font-bold tabular-nums text-muted-foreground">
-              {task.storyPoints}
-            </div>
-          )}
-
           <Badge
             className={cn(
               "inline-flex h-6 border-0 px-2 text-xs font-bold uppercase shadow-none sm:text-sm",

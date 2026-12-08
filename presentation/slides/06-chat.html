@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feature 2: Chat & Meetings</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-ph{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+
+  <div style="position:absolute; left:112px; top:200px; width:620px; z-index:3;">
+    <p class="kn-eyebrow" style="margin:0 0 24px 0;">06 / Core Feature</p>
+    <h2 class="kn-title" style="width:620px; font-size:64px;">Talk where<br>the work happens</h2>
+    <div class="kn-accent-bar" style="margin:32px 0 40px 0;"></div>
+    <ul class="kn-list" style="gap:20px;">
+      <li style="font-size:38px;"><span class="kn-dot"></span>Team chat: DM and channels</li>
+      <li style="font-size:38px;"><span class="kn-dot"></span>Online and offline status</li>
+      <li style="font-size:38px;"><span class="kn-dot"></span>Video meeting and screen share</li>
+      <li style="font-size:38px;"><span class="kn-dot"></span>Notification bell</li>
+    </ul>
+    <p class="kn-cap" style="margin-top:44px; max-width:560px;">No app switching to ask a question.</p>
+  </div>
+
+  <!-- chat placeholder -->
+  <div class="kn-browser" style="position:absolute; left:760px; top:170px; width:700px; height:520px;">
+    <div class="kn-browser-bar">
+      <i></i><i></i><i></i>
+      <span class="kn-browser-url"></span>
+    </div>
+    <div class="kn-shot" style="border:none; border-radius:0; background:var(--c-bg); height:calc(100% - 46px);">
+      <img class="kn-ph" src="../assets/placeholders/shot-06-1.png" alt="App screenshot placeholder" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
+    </div>
+  </div>
+
+  <!-- meeting placeholder -->
+  <div class="kn-browser" style="position:absolute; left:1500px; top:170px; width:308px; height:520px;">
+    <div class="kn-browser-bar" style="padding:0 14px;">
+      <i style="width:9px; height:9px;"></i><i style="width:9px; height:9px;"></i><i style="width:9px; height:9px;"></i>
+    </div>
+    <div class="kn-shot" style="border:none; border-radius:0; background:var(--c-bg); height:calc(100% - 46px); padding:18px;">
+      <img class="kn-ph" src="../assets/placeholders/shot-06-2.png" alt="App screenshot placeholder" style="position:absolute; inset:0; width:100%; height:100%; display:block;">
+    </div>
+  </div>
+
+  <!-- captions -->
+  <div style="position:absolute; left:760px; top:714px; width:700px; z-index:3; display:flex; align-items:center; gap:14px;">
+    <span style="width:14px; height:14px; border-radius:50%; background:#22A06B; display:block;"></span>
+    <span style="font-size:26px; color:var(--c-muted);">Online</span>
+    <span style="width:14px; height:14px; border-radius:50%; background:var(--c-border-strong); display:block; margin-left:24px;"></span>
+    <span style="font-size:26px; color:var(--c-muted);">Offline</span>
+  </div>
+  <p class="kn-cap" style="position:absolute; left:1500px; top:714px; width:308px; z-index:3;">Meeting and screen share.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Solution: One Login</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+
+  <div style="position:absolute; left:112px; top:186px; width:660px; z-index:3;">
+    <p class="kn-eyebrow" style="margin:0 0 26px 0;">03 / Our Solution</p>
+    <h2 class="kn-title" style="width:660px;">One login,<br>one workspace</h2>
+    <div class="kn-accent-bar" style="margin:36px 0 46px 0;"></div>
+    <ul class="kn-list">
+      <li><span class="kn-dot"></span>One login for the whole team</li>
+      <li><span class="kn-dot"></span>Tasks, projects, chat, docs</li>
+      <li><span class="kn-dot"></span>Leave, notices, reports</li>
+      <li><span class="kn-dot"></span>Roles: owner, admin, manager, member</li>
+    </ul>
+    <p class="kn-cap" style="margin-top:52px; max-width:520px;">Built for startups, small teams, agencies and clubs.</p>
+  </div>
+
+  <!-- connectors: hub center (1350,480) -->
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute; left:0; top:0; z-index:1;">
+    <g stroke="#C9CEF8" stroke-width="3" stroke-linecap="round">
+      <line x1="1350" y1="350" x2="1350" y2="246"/>
+      <line x1="1463" y1="425" x2="1544" y2="350"/>
+      <line x1="1463" y1="535" x2="1544" y2="600"/>
+      <line x1="1350" y1="610" x2="1350" y2="714"/>
+      <line x1="1237" y1="535" x2="1156" y2="600"/>
+      <line x1="1237" y1="425" x2="1156" y2="350"/>
+    </g>
+    <circle cx="1350" cy="480" r="200" fill="#F7F8FA"/>
+  </svg>
+
+  <!-- hub -->
+  <div style="position:absolute; left:1220px; top:350px; width:260px; height:260px; z-index:3; border-radius:50%; background:var(--c-primary); display:flex; align-items:center; justify-content:center; box-shadow:0 20px 46px rgba(79,70,229,.24);">
+    <span style="font-size:44px; font-weight:700; letter-spacing:-.01em; color:#FFFFFF;">Kornest</span>
+  </div>
+
+  <!-- one login pill -->
+  <div style="position:absolute; left:1212px; top:212px; width:276px; z-index:5; background:var(--c-bg); border:1px solid var(--c-primary-line); border-radius:999px; padding:12px 0; display:flex; align-items:center; gap:10px; justify-content:center;">
+    <span class="kn-ico" style="width:24px; height:24px;"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+    <span style="font-size:26px; font-weight:600; color:var(--c-primary);">One login</span>
+  </div>
+
+  <!-- spoke: tasks (top) -->
+  <div style="position:absolute; left:1284px; top:114px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M8 15l3 3 5-5"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">Tasks</span>
+  </div>
+
+  <!-- spoke: chat (top-right) -->
+  <div style="position:absolute; left:1544px; top:264px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-5a8.4 8.4 0 0 1-.9-3.9 8.4 8.4 0 0 1 8.4-8.4h.6a8.4 8.4 0 0 1 8 8v.3z"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">Chat</span>
+  </div>
+
+  <!-- spoke: meetings (bottom-right) -->
+  <div style="position:absolute; left:1544px; top:564px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3z"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">Meetings</span>
+  </div>
+
+  <!-- spoke: leave (bottom) -->
+  <div style="position:absolute; left:1284px; top:714px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">Leave</span>
+  </div>
+
+  <!-- spoke: people (bottom-left) -->
+  <div style="position:absolute; left:1024px; top:564px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.4 3.4 0 0 1 0 6.6"/><path d="M18 20a6 6 0 0 0-2.2-4.6"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">People</span>
+  </div>
+
+  <!-- spoke: docs (top-left) -->
+  <div style="position:absolute; left:1024px; top:264px; width:132px; height:132px; z-index:4; background:var(--c-bg); border:1px solid var(--c-border); border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+    <span class="kn-ico" style="width:36px; height:36px;"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+    <span style="font-size:24px; color:var(--c-text-2);">Docs</span>
+  </div>
+</section>
+</body>
+</html>

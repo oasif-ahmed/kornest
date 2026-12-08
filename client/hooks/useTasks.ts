@@ -403,7 +403,6 @@ export function useBulkUpdateTasks() {
       ids: string[];
       assignees?: string[];
       priority?: Task["priority"];
-      storyPoints?: number;
       labels?: string[];
     }) => {
       const res = await authFetch("/api/tasks/bulk", {

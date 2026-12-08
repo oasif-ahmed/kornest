@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside a Task</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; }
+</style>
+</head>
+<body>
+<style>*{box-sizing:border-box}</style><section class="kn-page">
+  <style data-theme-block>
+:root{
+  /* ---- accent: one indigo, used sparingly ---- */
+  --c-primary:#4F46E5;
+  --c-primary-deep:#3730A3;
+  --c-primary-soft:#EEF0FE;
+  --c-primary-line:#C9CEF8;
+
+  /* ---- neutral surfaces ---- */
+  --c-bg:#FFFFFF;
+  --c-bg-alt:#F7F7FD;
+  --c-bg-sink:#F0F1F9;
+
+  /* ---- ink ---- */
+  --c-text:#14161A;
+  --c-text-2:#49505C;
+  --c-muted:#6E7683;
+  --c-border:#E4E7EC;
+  --c-border-strong:#CFD4DC;
+
+  /* ---- semantic (slide 8 only) ---- */
+  --c-danger-soft:#FBF1F0;
+  --c-danger-line:#EBCDC9;
+  --c-danger-text:#93392F;
+  --c-success-soft:#EFF7F2;
+  --c-success-line:#C6E2D1;
+  --c-success-text:#1E6B45;
+
+  /* ---- type scale ---- */
+  --fs-display:112px;
+  --fs-title:80px;
+  --fs-h2:48px;
+  --fs-lead:44px;
+  --fs-body:40px;
+  --fs-label:34px;
+  --fs-caption:28px;
+  --fs-footnote:22px;
+
+  --font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+
+  --pad-x:112px;
+  --pad-y:88px;
+}
+
+.kn-page{
+  position:relative;
+  width:1920px;
+  height:1080px;
+  margin:0 auto;
+  overflow:hidden;
+  font-family:var(--font-family);
+  color:var(--c-text);
+  background:
+    radial-gradient(1100px 640px at 92% -8%, #ECEEFE 0%, rgba(236,238,254,0) 62%),
+    radial-gradient(900px 560px at -6% 104%, #F2EFFE 0%, rgba(242,239,254,0) 58%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBFBFE 100%);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---- shared type roles ---- */
+.kn-eyebrow{
+  font-size:var(--fs-caption);
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--c-primary);
+}
+.kn-title{
+  font-size:var(--fs-title);
+  font-weight:700;
+  line-height:1.12;
+  letter-spacing:-.02em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-h2{
+  font-size:var(--fs-h2);
+  font-weight:600;
+  line-height:1.24;
+  letter-spacing:-.01em;
+  color:var(--c-text);
+  margin:0;
+}
+.kn-body{
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.42;
+  color:var(--c-text-2);
+  margin:0;
+}
+.kn-cap{
+  font-size:var(--fs-caption);
+  font-weight:400;
+  line-height:1.45;
+  color:var(--c-muted);
+  margin:0;
+}
+.kn-foot{
+  font-size:var(--fs-footnote);
+  font-weight:400;
+  color:var(--c-muted);
+  margin:0;
+}
+
+/* ---- bullets ---- */
+.kn-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+}
+.kn-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:20px;
+  font-size:var(--fs-body);
+  font-weight:400;
+  line-height:1.3;
+  color:var(--c-text-2);
+}
+.kn-list li .kn-dot{
+  flex:0 0 auto;
+  width:10px;
+  height:10px;
+  margin-top:16px;
+  border-radius:2px;
+  background:var(--c-primary);
+}
+
+/* ---- rule / hairlines ---- */
+.kn-rule{
+  height:1px;
+  background:var(--c-border);
+}
+.kn-accent-bar{
+  width:72px;
+  height:6px;
+  background:var(--c-primary);
+  border-radius:3px;
+}
+
+/* ---- screenshot placeholder ---- */
+.kn-shot{
+  position:relative;
+  background:var(--c-bg-alt);
+  border:1px dashed var(--c-border-strong);
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:28px;
+}
+.kn-shot span{
+  font-size:var(--fs-caption);
+  font-weight:500;
+  line-height:1.4;
+  letter-spacing:.02em;
+  color:var(--c-muted);
+}
+.kn-browser{
+  background:var(--c-bg-alt);
+  border:1px solid var(--c-border);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 18px 44px rgba(20,22,26,.07);
+}
+.kn-browser-bar{
+  height:46px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:0 20px;
+  background:var(--c-bg-sink);
+  border-bottom:1px solid var(--c-border);
+}
+.kn-browser-bar i{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--c-border-strong);
+  display:block;
+}
+.kn-browser-url{
+  margin-left:14px;
+  flex:1;
+  height:22px;
+  border-radius:6px;
+  background:var(--c-bg);
+  border:1px solid var(--c-border);
+}
+
+/* ---- icon shell ---- */
+.kn-ico{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--c-primary);
+}
+.kn-ico svg{
+  width:100%;
+  height:100%;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+</style>
+  <div style="position:absolute; left:112px; top:200px; width:600px; z-index:3;">
+    <p class="kn-eyebrow" style="margin:0 0 24px 0;">05 / Core Feature</p>
+    <h2 class="kn-title" style="width:600px; font-size:64px;">Inside<br>a task</h2>
+    <div class="kn-accent-bar" style="margin:32px 0 40px 0;"></div>
+    <ul class="kn-list" style="gap:22px;">
+      <li><span class="kn-dot"></span>Assignee and priority</li>
+      <li><span class="kn-dot"></span>Deadline and status</li>
+      <li><span class="kn-dot"></span>Comments and files</li>
+      <li><span class="kn-dot"></span>Activity history</li>
+    </ul>
+  </div>
+
+  <div style="position:absolute; left:760px; top:160px; width:1000px; height:700px; background:var(--c-bg); border:1px solid var(--c-border); border-radius:20px; box-shadow:0 24px 60px rgba(20,22,26,.08); z-index:3; padding:40px 46px; display:flex; flex-direction:column; gap:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:23px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--c-muted);">Task 118</span>
+      <span style="display:flex; gap:10px;">
+        <span style="background:var(--c-danger-soft); color:var(--c-danger-text); border:1px solid var(--c-danger-line); border-radius:999px; padding:7px 18px; font-size:23px; font-weight:500;">High</span>
+        <span style="background:var(--c-primary-soft); color:var(--c-primary-deep); border:1px solid var(--c-primary-line); border-radius:999px; padding:7px 18px; font-size:23px; font-weight:500;">In progress</span>
+      </span>
+    </div>
+
+    <h3 style="margin:0; font-size:46px; font-weight:700; letter-spacing:-.01em; color:var(--c-text);">Redesign pricing page</h3>
+
+    <div style="display:flex; align-items:center; gap:16px;">
+      <span style="width:46px; height:46px; border-radius:50%; background:var(--c-primary); color:#FFFFFF; font-size:21px; font-weight:600; display:flex; align-items:center; justify-content:center;">AR</span>
+      <span style="font-size:28px; color:var(--c-text-2);">Ayesha Rahman</span>
+      <span style="width:6px; height:6px; border-radius:50%; background:var(--c-border-strong); display:block;"></span>
+      <span style="font-size:28px; color:var(--c-muted);">Due 12 Dec</span>
+      <span style="width:6px; height:6px; border-radius:50%; background:var(--c-border-strong); display:block;"></span>
+      <span style="font-size:28px; color:var(--c-muted);">3 files</span>
+    </div>
+
+    <div class="kn-rule"></div>
+
+    <div>
+      <div style="display:flex; justify-content:space-between; font-size:26px; margin-bottom:14px;"><span style="color:var(--c-muted);">Progress</span><span style="color:var(--c-text); font-weight:600;">60%</span></div>
+      <div style="height:14px; border-radius:7px; background:var(--c-bg-sink); overflow:hidden;"><div style="width:60%; height:100%; background:var(--c-primary); border-radius:7px;"></div></div>
+    </div>
+
+    <div>
+      <p style="font-size:22px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--c-muted); margin:0 0 14px 0;">Subtasks</p>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; gap:16px;"><span style="width:30px; height:30px; border-radius:50%; background:var(--c-primary); display:flex; align-items:center; justify-content:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"/></svg></span><span style="font-size:29px; color:var(--c-text-2);">Wireframe approved</span></div>
+        <div style="display:flex; align-items:center; gap:16px;"><span style="width:30px; height:30px; border-radius:50%; background:var(--c-primary); display:flex; align-items:center; justify-content:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"/></svg></span><span style="font-size:29px; color:var(--c-text-2);">Copy written</span></div>
+        <div style="display:flex; align-items:center; gap:16px;"><span style="width:30px; height:30px; border-radius:50%; border:2px solid var(--c-border-strong); display:block;"></span><span style="font-size:29px; color:var(--c-muted);">Final review</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:16px; background:var(--c-bg-alt); border-radius:14px; padding:16px 20px; align-items:center;">
+      <span style="width:40px; height:40px; border-radius:50%; background:var(--c-primary-soft); color:var(--c-primary-deep); font-size:18px; font-weight:600; display:flex; align-items:center; justify-content:center;">RF</span>
+      <span style="font-size:27px; color:var(--c-text-2);">Can we ship this Friday?</span>
+    </div>
+  </div>
+
+  <p class="kn-cap" style="position:absolute; left:760px; top:890px; width:1000px; z-index:3;">The task, the conversation and the files stay together.</p>
+</section>
+</body>
+</html>

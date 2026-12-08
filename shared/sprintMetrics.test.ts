@@ -4,29 +4,29 @@ import {
   computeAverageVelocity,
   computeCapacityLoad,
   computeDeliveryPredictability,
-  sprintCompletedPoints,
-  sprintCommittedPoints,
+  sprintCompletedTasks,
+  sprintCommittedTasks,
 } from "./sprintMetrics";
 
 describe("sprintMetrics — velocity", () => {
-  it("averages per-sprint completed points (20 + 10 → 15), not lifetime÷count", () => {
+  it("averages per-sprint completed tasks, not lifetime÷count", () => {
     const sprints = [
       { id: "a", status: "COMPLETED", endDate: "2026-07-01" },
       { id: "b", status: "COMPLETED", endDate: "2026-07-15" },
     ];
     const tasks = [
-      { sprintId: "a", status: "done", storyPoints: 20 },
-      { sprintId: "b", status: "done", storyPoints: 10 },
+      { sprintId: "a", status: "done" },
+      { sprintId: "b", status: "done" },
       // Org-wide done outside these sprints must NOT inflate velocity
-      { sprintId: null, status: "done", storyPoints: 100 },
-      { sprintId: "other", status: "done", storyPoints: 50 },
+      { sprintId: null, status: "done" },
+      { sprintId: "other", status: "done" },
     ];
 
     const result = computeAverageVelocity(sprints, tasks);
 
     expect(result.sampleSize).toBe(2);
-    expect(result.velocity).toBe(15);
-    expect(result.sampleCompletedPoints).toBe(30);
+    expect(result.velocity).toBe(1);
+    expect(result.sampleCompletedTasks).toBe(2);
     expect(result.source).toBe("live");
   });
 
@@ -35,16 +35,16 @@ describe("sprintMetrics — velocity", () => {
       { id: "a", status: "COMPLETED", endDate: "2026-06-01" },
       { id: "b", status: "COMPLETED", endDate: "2026-07-01" },
     ];
-    // Wrong formula would be (20+10+100)/2 = 65
+    // Wrong formula would be (2+1+100)/2 = 51.5
     const tasks = [
-      { sprintId: "a", status: "done", storyPoints: 20 },
-      { sprintId: "b", status: "done", storyPoints: 10 },
-      { sprintId: null, status: "done", storyPoints: 100 },
+      { sprintId: "a", status: "done" },
+      { sprintId: "b", status: "done" },
+      ...Array.from({ length: 100 }, () => ({ sprintId: null, status: "done" })),
     ];
 
     const result = computeAverageVelocity(sprints, tasks);
-    expect(result.velocity).toBe(15);
-    expect(result.velocity).not.toBe(65);
+    expect(result.velocity).toBe(1);
+    expect(result.velocity).not.toBe(52);
   });
 
   it("ignores PLANNED/ACTIVE sprints in velocity sample", () => {
@@ -54,19 +54,19 @@ describe("sprintMetrics — velocity", () => {
       { id: "planned", status: "PLANNED" },
     ];
     const tasks = [
-      { sprintId: "done", status: "done", storyPoints: 8 },
-      { sprintId: "active", status: "done", storyPoints: 99 },
+      { sprintId: "done", status: "done" },
+      { sprintId: "active", status: "done" },
     ];
 
     const result = computeAverageVelocity(sprints, tasks);
     expect(result.sampleSize).toBe(1);
-    expect(result.velocity).toBe(8);
+    expect(result.velocity).toBe(1);
   });
 
   it("returns null velocity when no completed sprints", () => {
     const result = computeAverageVelocity(
       [{ id: "a", status: "ACTIVE" }],
-      [{ sprintId: "a", status: "done", storyPoints: 5 }]
+      [{ sprintId: "a", status: "done" }]
     );
     expect(result.velocity).toBeNull();
     expect(result.sampleSize).toBe(0);
@@ -79,34 +79,35 @@ describe("sprintMetrics — velocity", () => {
       { id: "new", status: "COMPLETED", endDate: "2026-05-01" },
     ];
     const tasks = [
-      { sprintId: "old", status: "done", storyPoints: 100 },
-      { sprintId: "mid", status: "done", storyPoints: 10 },
-      { sprintId: "new", status: "done", storyPoints: 20 },
+      { sprintId: "old", status: "done" },
+      { sprintId: "mid", status: "done" },
+      { sprintId: "mid", status: "done" },
+      { sprintId: "new", status: "done" },
     ];
 
     const result = computeAverageVelocity(sprints, tasks, { lastN: 2 });
     expect(result.sampleSize).toBe(2);
     expect(result.perSprint.map((p) => p.sprintId)).toEqual(["new", "mid"]);
-    expect(result.velocity).toBe(15); // (20+10)/2
+    expect(result.velocity).toBe(2); // (1 + 2) / 2 = 1.5 → 2
   });
 
-  it("prefers metrics.completedPoints snapshot when present", () => {
+  it("prefers metrics.completedTasks snapshot when present", () => {
     const sprints = [
       {
         id: "a",
         status: "COMPLETED",
         endDate: "2026-07-01",
-        metrics: { completedPoints: 20, committedPoints: 30 },
+        metrics: { completedTasks: 20, committedTasks: 30 },
       },
       {
         id: "b",
         status: "COMPLETED",
         endDate: "2026-07-15",
-        metrics: { completedPoints: 10 },
+        metrics: { completedTasks: 10 },
       },
     ];
     // Live task attribution would be wrong / empty — snapshots win
-    const tasks = [{ sprintId: "a", status: "done", storyPoints: 999 }];
+    const tasks = [{ sprintId: "a", status: "done" }];
 
     const result = computeAverageVelocity(sprints, tasks);
     expect(result.velocity).toBe(15);
@@ -120,11 +121,11 @@ describe("sprintMetrics — velocity", () => {
         id: "a",
         status: "COMPLETED",
         endDate: "2026-07-01",
-        metrics: { completedPoints: 20 },
+        metrics: { completedTasks: 20 },
       },
       { id: "b", status: "COMPLETED", endDate: "2026-07-15" },
     ];
-    const tasks = [{ sprintId: "b", status: "done", storyPoints: 10 }];
+    const tasks = Array.from({ length: 10 }, () => ({ sprintId: "b", status: "done" }));
 
     const result = computeAverageVelocity(sprints, tasks);
     expect(result.source).toBe("mixed");
@@ -132,24 +133,24 @@ describe("sprintMetrics — velocity", () => {
   });
 });
 
-describe("sprintMetrics — point helpers", () => {
-  it("sums done points on sprint for live completedPoints", () => {
+describe("sprintMetrics — task helpers", () => {
+  it("counts done tasks on sprint for live completedTasks", () => {
     expect(
-      sprintCompletedPoints({ id: "s1", status: "COMPLETED" }, [
-        { sprintId: "s1", status: "done", storyPoints: 3 },
-        { sprintId: "s1", status: "todo", storyPoints: 5 },
-        { sprintId: "s2", status: "done", storyPoints: 8 },
+      sprintCompletedTasks({ id: "s1", status: "COMPLETED" }, [
+        { sprintId: "s1", status: "done" },
+        { sprintId: "s1", status: "todo" },
+        { sprintId: "s2", status: "done" },
       ])
-    ).toBe(3);
+    ).toBe(1);
   });
 
-  it("sums all sprint tasks for live committedPoints", () => {
+  it("counts all sprint tasks for live committedTasks", () => {
     expect(
-      sprintCommittedPoints({ id: "s1", status: "ACTIVE" }, [
-        { sprintId: "s1", status: "done", storyPoints: 3 },
-        { sprintId: "s1", status: "todo", storyPoints: 5 },
+      sprintCommittedTasks({ id: "s1", status: "ACTIVE" }, [
+        { sprintId: "s1", status: "done" },
+        { sprintId: "s1", status: "todo" },
       ])
-    ).toBe(8);
+    ).toBe(2);
   });
 });
 
@@ -157,29 +158,29 @@ describe("buildSprintMetricsSnapshot", () => {
   it("stores committed, completed, and carry-over before incomplete tasks leave", () => {
     const snapshot = buildSprintMetricsSnapshot(
       [
-        { status: "done", storyPoints: 8 },
-        { status: "done", storyPoints: 5 },
-        { status: "todo", storyPoints: 3 },
-        { status: "in-progress", storyPoints: 2 },
+        { status: "done" },
+        { status: "done" },
+        { status: "todo" },
+        { status: "in-progress" },
       ],
       { completedAt: "2026-07-28T12:00:00.000Z" }
     );
 
     expect(snapshot).toEqual({
-      committedPoints: 18,
-      completedPoints: 13,
+      committedTasks: 4,
+      completedTasks: 2,
       carryOverCount: 2,
-      carryOverPoints: 5,
+      carryOverTasks: 2,
       completedAt: "2026-07-28T12:00:00.000Z",
     });
   });
 
   it("handles empty sprint", () => {
     const snapshot = buildSprintMetricsSnapshot([]);
-    expect(snapshot.committedPoints).toBe(0);
-    expect(snapshot.completedPoints).toBe(0);
+    expect(snapshot.committedTasks).toBe(0);
+    expect(snapshot.completedTasks).toBe(0);
     expect(snapshot.carryOverCount).toBe(0);
-    expect(snapshot.carryOverPoints).toBe(0);
+    expect(snapshot.carryOverTasks).toBe(0);
     expect(snapshot.completedAt).toBeTruthy();
   });
 });
@@ -192,7 +193,7 @@ describe("computeDeliveryPredictability", () => {
           id: "a",
           status: "COMPLETED",
           endDate: "2026-07-01",
-          metrics: { committedPoints: 10, completedPoints: 8, carryOverPoints: 2 },
+          metrics: { committedTasks: 10, completedTasks: 8, carryOverTasks: 2 },
         },
       ],
       []
@@ -207,13 +208,13 @@ describe("computeDeliveryPredictability", () => {
           id: "a",
           status: "COMPLETED",
           endDate: "2026-07-01",
-          metrics: { committedPoints: 10, completedPoints: 8, carryOverPoints: 2 },
+          metrics: { committedTasks: 10, completedTasks: 8, carryOverTasks: 2 },
         },
         {
           id: "b",
           status: "COMPLETED",
           endDate: "2026-07-15",
-          metrics: { committedPoints: 20, completedPoints: 10, carryOverPoints: 10 },
+          metrics: { committedTasks: 20, completedTasks: 10, carryOverTasks: 10 },
         },
       ],
       []
@@ -227,8 +228,8 @@ describe("computeDeliveryPredictability", () => {
 describe("computeCapacityLoad", () => {
   it("reports no capacity when unset", () => {
     expect(computeCapacityLoad(20, null)).toEqual({
-      plannedPoints: 20,
-      capacityPoints: null,
+      plannedTasks: 20,
+      capacityTasks: null,
       overCapacity: false,
       loadPercent: null,
     });
@@ -236,8 +237,8 @@ describe("computeCapacityLoad", () => {
 
   it("warns when planned exceeds capacity", () => {
     expect(computeCapacityLoad(25, 20)).toEqual({
-      plannedPoints: 25,
-      capacityPoints: 20,
+      plannedTasks: 25,
+      capacityTasks: 20,
       overCapacity: true,
       loadPercent: 125,
     });

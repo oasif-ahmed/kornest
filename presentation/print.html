@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kornest — Print / PDF</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#1B1D22;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:#F5F6F8}
+
+  .toolbar{
+    position:sticky;top:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:16px 24px;
+    background:rgba(21,23,28,.96);
+    border-bottom:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);
+  }
+  .toolbar h1{margin:0;font-size:15px;font-weight:600;letter-spacing:.01em}
+  .toolbar p{margin:4px 0 0;font-size:12px;color:#9AA1AC}
+  .toolbar .actions{display:flex;align-items:center;gap:10px}
+  .toolbar button,.toolbar a{
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#F5F6F8;
+    border-radius:9px;padding:10px 16px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  }
+  .toolbar button:hover,.toolbar a:hover{background:rgba(255,255,255,.12)}
+  .toolbar .primary{background:#4F46E5;border-color:#4F46E5}
+  .toolbar .primary:hover{background:#4338CA}
+
+  #pages{padding:28px 0 80px}
+  .page{
+    position:relative;
+    width:1920px;height:1080px;
+    margin:0 auto 26px;
+    background:#fff;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  .page iframe{display:block;width:1920px;height:1080px;border:0}
+
+  @media screen and (max-width:1000px){
+    .page{zoom:.48}
+  }
+
+  @page{size:20in 11.25in;margin:0}
+  @media print{
+    body{background:#fff}
+    .toolbar{display:none}
+    #pages{padding:0}
+    .page{margin:0;box-shadow:none;page-break-after:always;break-after:page;zoom:1}
+    .page:last-child{page-break-after:auto;break-after:auto}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <h1>Kornest — print / save as PDF</h1>
+    <p>In the print dialog choose <b>Landscape</b>, margins <b>None</b>, and turn on <b>Background graphics</b>.</p>
+  </div>
+  <div class="actions">
+    <a href="index.html">← Back to deck</a>
+    <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+</div>
+
+<div id="pages">
+  <div class="page"><iframe src="slides/01-title.html" title="Slide 1" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/02-problem.html" title="Slide 2" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/03-solution.html" title="Slide 3" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/04-tasks.html" title="Slide 4" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/05-task-detail.html" title="Slide 5" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/06-chat.html" title="Slide 6" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/07-people.html" title="Slide 7" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/08-leave.html" title="Slide 8" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/09-realtime.html" title="Slide 9" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/10-dashboard.html" title="Slide 10" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/11-admin-members.html" title="Slide 11" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/12-admin-settings.html" title="Slide 12" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/13-architecture.html" title="Slide 13" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/14-impact.html" title="Slide 14" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/15-future.html" title="Slide 15" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/16-demo.html" title="Slide 16" scrolling="no"></iframe></div>
+  <div class="page"><iframe src="slides/17-conclusion.html" title="Slide 17" scrolling="no"></iframe></div>
+</div>
+
+<script>
+  // Give the iframes a moment, then make sure each slide is fully painted.
+  window.addEventListener("load", () => {
+    document.querySelectorAll("iframe").forEach(f => { try { f.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {} });
+  });
+</script>
+</body>
+</html>
