@@ -1135,14 +1135,14 @@ export default function Chat() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button 
+            {/* <Button 
               variant="outline" 
               size="icon"
               className="border-border/60 hover:bg-muted"
               onClick={() => setShowNotifications(true)}
             >
               <Bell size={18} />
-            </Button>
+            </Button> */}
             <Button
               variant="outline"
               size="icon"

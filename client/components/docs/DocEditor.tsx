@@ -481,7 +481,7 @@ export function DocEditor({ docId, focusMode = false }: DocEditorProps) {
     lastDocId.current = undefined;
   }, [docId]);
 
-  // Load doc content into editor when doc changes; also sync title when remote updates
+  // Load doc content into editor when doc changes; also sync title/content when remote updates
   useEffect(() => {
     if (doc && editor) {
       setTitle(doc.title);
@@ -497,6 +497,16 @@ export function DocEditor({ docId, focusMode = false }: DocEditorProps) {
           isApplyingContent.current = false;
         });
         lastDocId.current = doc.id;
+      } else if (doc.content && !editor.isFocused) {
+        const currentJson = JSON.stringify(editor.getJSON());
+        const remoteJson = typeof doc.content === "string" ? doc.content : JSON.stringify(doc.content);
+        if (currentJson !== remoteJson) {
+          isApplyingContent.current = true;
+          editor.commands.setContent(doc.content, { emitUpdate: false });
+          queueMicrotask(() => {
+            isApplyingContent.current = false;
+          });
+        }
       }
     }
   }, [doc, editor]);

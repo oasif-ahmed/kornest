@@ -399,7 +399,7 @@ export function MessageInput({ onSendMessage, onTypingStart, onTypingStop, isLoa
         </div>
 
         {/* Voice & Send */}
-        {!isEditing && (
+        {/* {!isEditing && (
           <Button
             size="icon"
             variant="ghost"
@@ -413,7 +413,7 @@ export function MessageInput({ onSendMessage, onTypingStart, onTypingStop, isLoa
           >
             <Mic size={18} className={isRecording ? "animate-pulse" : ""} />
           </Button>
-        )}
+        )} */}
 
         <Button
           size="icon"
