@@ -2081,7 +2081,7 @@ export default function MeetingRoom() {
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 320, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
-              className="hidden shrink-0 overflow-hidden border-l border-border bg-card/50 backdrop-blur-xl lg:block"
+              className="hidden shrink-0 overflow-hidden border-l border-border bg-card lg:block"
             >
               <div className="h-full w-80">{sidePanelContent}</div>
             </motion.div>
@@ -2091,7 +2091,7 @@ export default function MeetingRoom() {
 
       {/* Side Panels — mobile/tablet sheet (Meet/Zoom pattern) */}
       <Sheet
-        open={sidePanelOpen}
+        open={sidePanelOpen && typeof window !== "undefined" && window.innerWidth < 1024}
         onOpenChange={(open) => {
           if (!open) closeSidePanels();
         }}

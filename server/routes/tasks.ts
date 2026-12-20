@@ -886,6 +886,9 @@ export const deleteTask: RequestHandler = async (req, res) => {
     const ctx = await requireOrgContext(req, res);
     if (!ctx) return;
     if (!assertWriteAccess(ctx, res, req)) return;
+    if (ctx.user?.role !== "owner") {
+      return res.status(403).json({ error: "Only the organization owner can delete tasks" });
+    }
 
     const organizationId = await getOrganizationIdFromReq(req);
     const task = await (Task as any).findById(req.params.id);

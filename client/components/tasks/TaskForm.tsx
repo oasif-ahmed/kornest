@@ -132,6 +132,20 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
     setFormData((prev) => ({ ...prev, [name]: value === "backlog" || value === "none" ? null : value }));
   };
 
+  const selectedProject = useMemo(
+    () => (formData.projectId ? projects?.find((p) => p.id === formData.projectId) : undefined),
+    [formData.projectId, projects]
+  );
+
+  const availableMembers = useMemo(() => {
+    if (!teamMembers) return [];
+    if (selectedProject?.members && selectedProject.members.length > 0) {
+      const projectMemberIds = new Set(selectedProject.members.map(String));
+      return teamMembers.filter((m) => projectMemberIds.has(String(m.id)));
+    }
+    return teamMembers;
+  }, [teamMembers, selectedProject]);
+
   const toggleAssignee = (memberId: string) => {
     setFormData((prev) => {
       const isAssigned = prev.assignees.includes(memberId);
@@ -425,14 +439,13 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                       Project
                     </Label>
                     <Select
-                      value={formData.projectId || "none"}
-                      onValueChange={(value) => handleSelectChange("projectId", value === "none" ? "" : value)}
+                      value={formData.projectId || undefined}
+                      onValueChange={(value) => handleSelectChange("projectId", value)}
                     >
                       <SelectTrigger className="h-11 border-border/60 bg-card/80">
                         <SelectValue placeholder="Select project" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No Project</SelectItem>
                         {projects?.map((project) => (
                           <SelectItem key={project.id} value={project.id}>
                             {project.title}
@@ -448,14 +461,13 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                       Team *
                     </Label>
                     <Select
-                      value={formData.teamId || "none"}
-                      onValueChange={(value) => handleSelectChange("teamId", value === "none" ? "" : value)}
+                      value={formData.teamId || undefined}
+                      onValueChange={(value) => handleSelectChange("teamId", value)}
                     >
                       <SelectTrigger className="h-11 border-border/60 bg-card/80">
                         <SelectValue placeholder="Select team" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No Team</SelectItem>
                         {teams?.map((team) => (
                           <SelectItem key={team.id} value={team.id}>
                             {team.name}
@@ -586,7 +598,7 @@ export function TaskForm({ open, task, defaultProjectId, defaultTeamId, onClose,
                           >
                             Unassigned
                           </DropdownMenuCheckboxItem>
-                          {teamMembers?.map((member) => (
+                          {availableMembers.map((member) => (
                             <DropdownMenuCheckboxItem
                               key={member.id}
                               checked={formData.assignees.includes(member.id)}

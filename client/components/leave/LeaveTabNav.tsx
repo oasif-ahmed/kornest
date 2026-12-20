@@ -67,14 +67,6 @@ export function LeaveTabNav({
   const moreTabs: TabItem[] = [
     { id: "policies", label: "Policies" },
     { id: "reports", label: "Reports" },
-    ...(isHRAdmin || isManager ? [{ id: "capacity" as const, label: "Capacity" }] : []),
-    ...(isHRAdmin
-      ? [
-          { id: "assignments" as const, label: "Assignments" },
-          { id: "holidays" as const, label: "Holidays" },
-          { id: "export" as const, label: "Export" },
-        ]
-      : []),
   ];
 
   const moreActive = moreTabs.some((t) => t.id === activeTab);

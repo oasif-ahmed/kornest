@@ -71,10 +71,10 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#021523] to-[#032a45] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-2xl p-8">
+      <div className="w-full max-w-md bg-card text-card-foreground border border-border rounded-lg shadow-2xl p-8">
         <button
           onClick={() => navigate("/login")}
-          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 font-medium"
+          className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 mb-6 font-medium"
         >
           <ArrowLeft size={20} />
           Back to Login

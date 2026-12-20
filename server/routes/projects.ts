@@ -407,6 +407,9 @@ export const deleteProject: RequestHandler = async (req, res) => {
     const ctx = await requireOrgContext(req, res);
     if (!ctx) return;
     if (!assertWriteAccess(ctx, res, req)) return;
+    if (ctx.user?.role !== "owner") {
+      return res.status(403).json({ error: "Only the organization owner can delete projects" });
+    }
 
     const project = await loadProjectDocForOrg(req.params.id, ctx.org._id);
     if (!project) return res.status(404).json({ error: "Project not found" });

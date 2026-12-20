@@ -490,13 +490,16 @@ export function DocEditor({ docId, focusMode = false }: DocEditorProps) {
         isApplyingContent.current = true;
         if (doc.content) {
           editor.commands.setContent(doc.content, { emitUpdate: false });
+          lastDocId.current = doc.id;
         } else {
           editor.commands.setContent("", { emitUpdate: false });
+          if (doc.content !== undefined) {
+            lastDocId.current = doc.id;
+          }
         }
         queueMicrotask(() => {
           isApplyingContent.current = false;
         });
-        lastDocId.current = doc.id;
       } else if (doc.content && !editor.isFocused) {
         const currentJson = JSON.stringify(editor.getJSON());
         const remoteJson = typeof doc.content === "string" ? doc.content : JSON.stringify(doc.content);

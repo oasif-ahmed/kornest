@@ -289,7 +289,7 @@ export function Controls({
     "rounded-sm border border-border/30 bg-muted px-2 py-2 text-foreground transition-all duration-300 hover:bg-muted/80 max-md:size-7 max-md:p-0 md:max-lg:size-9 lg:px-2.5 lg:py-2.5";
 
   const bar = (
-    <div className="pointer-events-auto fixed bottom-0 left-0 right-0 z-[9999] border-t border-border bg-card/95 px-1.5 py-1.5 backdrop-blur-xl pb-[max(0.375rem,env(safe-area-inset-bottom))] md:px-4 md:py-3 lg:px-6 lg:py-4">
+    <div className="pointer-events-auto fixed bottom-0 left-0 right-0 z-[9999] border-t border-border bg-card px-1.5 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:px-4 md:py-3 lg:px-6 lg:py-4">
       <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-0.5 md:gap-2 lg:gap-4">
         {/* Left — participants on mobile (Meet-style edge placement) */}
         <div className="flex shrink-0 items-center md:hidden">
